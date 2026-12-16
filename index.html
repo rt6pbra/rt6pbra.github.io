@@ -238,28 +238,38 @@
 
       <!-- CHECKLIST IURAN & PIC COLLECTOR -->
       <section id="tab-iuran" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold">Checklist Iuran Kas RT</h2>
-            <p class="text-sm text-slate-500">Pantau status pembayaran per rumah dan PIC Collector yang bertugas menagih</p>
+            <p class="text-sm text-slate-500">Pantau pembayaran per rumah, bayar di muka, tunggakan otomatis & PIC Collector</p>
           </div>
-          <div class="flex items-center gap-2">
-            <label class="text-xs font-medium text-slate-600">Pilih Bulan:</label>
-            <input id="iuran-bulan" type="month" onchange="loadIuranBulan()" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium" />
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <label class="text-xs font-medium text-slate-600">Tunggakan Sejak:</label>
+              <input id="iuran-mulai" type="month" onchange="saveStartBulan()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="text-xs font-medium text-slate-600">Lihat Bulan:</label>
+              <input id="iuran-bulan" type="month" onchange="loadIuranBulan()" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium" />
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white p-4 rounded-xl border border-slate-200">
-            <p class="text-xs text-slate-500">Sudah Bayar</p>
+            <p class="text-xs text-slate-500">Sudah Bayar (Bulan Ini)</p>
             <p id="iu-sudah" class="text-2xl font-bold text-emerald-600 mt-1">0 Rumah</p>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200">
-            <p class="text-xs text-slate-500">Belum Bayar</p>
+            <p class="text-xs text-slate-500">Belum Bayar (Bulan Ini)</p>
             <p id="iu-belum" class="text-2xl font-bold text-rose-600 mt-1">0 Rumah</p>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200">
-            <p class="text-xs text-slate-500">Total Terkumpul Bulan Ini</p>
+            <p class="text-xs text-slate-500">Total Tunggakan (Akumulasi)</p>
+            <p id="iu-tunggakan-total" class="text-2xl font-bold text-amber-600 mt-1">Rp 0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500">Terkumpul Bulan Ini</p>
             <p id="iu-total" class="text-2xl font-bold text-blue-700 mt-1">Rp 0</p>
           </div>
         </div>
@@ -269,7 +279,7 @@
           <select id="filter-iuran" onchange="renderIuran()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
             <option value="Semua">Semua Status</option>
             <option value="Sudah">Sudah Bayar</option>
-            <option value="Belum">Belum Bayar</option>
+            <option value="Belum">Belum Bayar / Menunggak</option>
           </select>
         </div>
 
@@ -279,9 +289,9 @@
               <tr>
                 <th class="px-4 py-3 w-12 text-center">Ceklis</th>
                 <th class="px-4 py-3">Blok / Rumah & Nama Warga</th>
-                <th class="px-4 py-3">Status Bayar</th>
-                <th class="px-4 py-3">PIC Collector (Penagih)</th>
-                <th class="px-4 py-3 text-right">Nominal</th>
+                <th class="px-4 py-3">Status & Track Tunggakan</th>
+                <th class="px-4 py-3">PIC Collector</th>
+                <th class="px-4 py-3 text-right">Iuran / Bln</th>
                 <th id="col-iuran-aksi" class="hidden px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
@@ -429,49 +439,72 @@
     </div>
   </div>
 
-  <!-- MODAL UPDATE IURAN & PIC COLLECTOR -->
-  <div id="modal-iuran" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
-      <div>
-        <h3 class="text-lg font-bold">Update Pembayaran Iuran</h3>
-        <p id="iu-modal-info" class="text-xs text-slate-500 mt-0.5"></p>
-      </div>
-      <form onsubmit="saveIuran(event)" class="space-y-3 text-sm">
-        <input type="hidden" id="iu-warga-id" />
-        <input type="hidden" id="iu-prev-status" />
-        <div>
-          <label class="block text-slate-600 mb-1">Status Pembayaran *</label>
-          <select id="iu-status" class="w-full border rounded-lg px-3 py-2 bg-white">
-            <option value="Sudah">✅ Sudah Bayar</option>
-            <option value="Belum">⏳ Belum Bayar</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-slate-600 mb-1">Nama PIC Collector (Penagih ke Rumah) *</label>
-          <input id="iu-pic" required list="pic-suggestions" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Contoh: Pak Budi / Koordinator Blok A" />
-          <datalist id="pic-suggestions"></datalist>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-slate-600 mb-1">Nominal (Rp) *</label>
-            <input id="iu-nominal" required type="number" min="1000" step="1000" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-slate-600 mb-1">Tanggal Bayar</label>
-            <input id="iu-tanggal" type="date" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-        </div>
-        <label id="iu-sync-wrap" class="flex items-center gap-2 text-xs text-slate-700 bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg cursor-pointer">
-          <input id="iu-sync-kas" type="checkbox" checked class="rounded text-emerald-700" />
-          <span>Otomatis catat sebagai <b>Pemasukan Kas RT</b> jika status diubah menjadi Sudah Bayar</span>
-        </label>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-iuran')" class="px-4 py-2 rounded-lg border">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 text-white font-medium">Simpan</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  function addMonths(ym, count) {
+   const [y, m] = ym.split('-').map(Number);
+   const d = new Date(y, m - 1 + count, 1);
+   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+ }
+
+ function getMonthRange(startYm, endYm) {
+   if (!startYm || !endYm || startYm > endYm) return [];
+   const res = [];
+   let cur = startYm;
+   let guard = 0;
+   while (cur <= endYm && guard < 60) {
+     res.push(cur);
+     cur = addMonths(cur, 1);
+     guard++;
+   }
+   return res;
+ }
+
+ function formatBulanIndo(ym) {
+   if (!ym) return '-';
+   const [y, m] = ym.split('-').map(Number);
+   return new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1));
+ }
+
+ function saveStartBulan() {
+   const val = document.getElementById('iuran-mulai').value;
+   if (val) localStorage.setItem('si_rt_mulai_tunggakan', val);
+   renderIuran();
+ }
+
+ async function loadAllData() {
+   const [keu, sur, peng, adu, wp, iu] = await Promise.all([
+     db.from('keuangan').select('*').order('tanggal', { ascending: false }),
+     db.from('surat').select('*').order('created_at', { ascending: false }),
+     db.from('pengumuman').select('*').order('created_at', { ascending: false }),
+     db.from('aduan').select('*').order('created_at', { ascending: false }),
+     db.rpc('get_warga_publik'),
+     db.from('iuran').select('*')
+   ]);
+
+   data.keuangan = keu.data || [];
+   data.surat = sur.data || [];
+   data.pengumuman = peng.data || [];
+   data.aduan = adu.data || [];
+   data.wargaPublik = wp.data || [];
+   data.allIuran = iu.data || [];
+
+   if (canManageWargaSurat()) {
+     const w = await db.from('warga').select('*').order('alamat', { ascending: true });
+     data.warga = w.data || [];
+   }
+
+   if (isAdmin()) {
+     const u = await db.from('profiles').select('*').order('created_at', { ascending: true });
+     data.users = u.data || [];
+   }
+
+   renderAll();
+ }
+
+ async function loadIuranBulan() {
+   const { data: iu } = await db.from('iuran').select('*');
+   data.allIuran = iu || [];
+   renderIuran();
+ }
 
   <!-- MODAL KEUANGAN -->
   <div id="modal-keuangan" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
@@ -608,7 +641,7 @@
     let authMode = 'login';
     let currentUser = null;
     let currentProfile = { nama: 'Pengguna', role: 'warga' };
-    let data = { warga: [], wargaPublik: [], iuran: [], keuangan: [], surat: [], pengumuman: [], aduan: [], users: [] };
+    let data = { warga: [], wargaPublik: [], allIuran: [], keuangan: [], surat: [], pengumuman: [], aduan: [], users: [] };
 
     const bulanSekarang = new Date().toISOString().slice(0, 7);
     document.getElementById('iuran-bulan').value = bulanSekarang;
@@ -752,44 +785,72 @@
       await loadAllData();
     }
 
-    async function loadAllData() {
-      const selectedBulan = document.getElementById('iuran-bulan').value || bulanSekarang;
+    function addMonths(ym, count) {
+   const [y, m] = ym.split('-').map(Number);
+   const d = new Date(y, m - 1 + count, 1);
+   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+ }
 
-      const [keu, sur, peng, adu, wp, iu] = await Promise.all([
-        db.from('keuangan').select('*').order('tanggal', { ascending: false }),
-        db.from('surat').select('*').order('created_at', { ascending: false }),
-        db.from('pengumuman').select('*').order('created_at', { ascending: false }),
-        db.from('aduan').select('*').order('created_at', { ascending: false }),
-        db.rpc('get_warga_publik'),
-        db.from('iuran').select('*').eq('bulan', selectedBulan)
-      ]);
+ function getMonthRange(startYm, endYm) {
+   if (!startYm || !endYm || startYm > endYm) return [];
+   const res = [];
+   let cur = startYm;
+   let guard = 0;
+   while (cur <= endYm && guard < 60) {
+     res.push(cur);
+     cur = addMonths(cur, 1);
+     guard++;
+   }
+   return res;
+ }
 
-      data.keuangan = keu.data || [];
-      data.surat = sur.data || [];
-      data.pengumuman = peng.data || [];
-      data.aduan = adu.data || [];
-      data.wargaPublik = wp.data || [];
-      data.iuran = iu.data || [];
+ function formatBulanIndo(ym) {
+   if (!ym) return '-';
+   const [y, m] = ym.split('-').map(Number);
+   return new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1));
+ }
 
-      if (canManageWargaSurat()) {
-        const w = await db.from('warga').select('*').order('alamat', { ascending: true });
-        data.warga = w.data || [];
-      }
+ function saveStartBulan() {
+   const val = document.getElementById('iuran-mulai').value;
+   if (val) localStorage.setItem('si_rt_mulai_tunggakan', val);
+   renderIuran();
+ }
 
-      if (isAdmin()) {
-        const u = await db.from('profiles').select('*').order('created_at', { ascending: true });
-        data.users = u.data || [];
-      }
+ async function loadAllData() {
+   const [keu, sur, peng, adu, wp, iu] = await Promise.all([
+     db.from('keuangan').select('*').order('tanggal', { ascending: false }),
+     db.from('surat').select('*').order('created_at', { ascending: false }),
+     db.from('pengumuman').select('*').order('created_at', { ascending: false }),
+     db.from('aduan').select('*').order('created_at', { ascending: false }),
+     db.rpc('get_warga_publik'),
+     db.from('iuran').select('*')
+   ]);
 
-      renderAll();
-    }
+   data.keuangan = keu.data || [];
+   data.surat = sur.data || [];
+   data.pengumuman = peng.data || [];
+   data.aduan = adu.data || [];
+   data.wargaPublik = wp.data || [];
+   data.allIuran = iu.data || [];
 
-    async function loadIuranBulan() {
-      const selectedBulan = document.getElementById('iuran-bulan').value || bulanSekarang;
-      const { data: iu } = await db.from('iuran').select('*').eq('bulan', selectedBulan);
-      data.iuran = iu || [];
-      renderIuran();
-    }
+   if (canManageWargaSurat()) {
+     const w = await db.from('warga').select('*').order('alamat', { ascending: true });
+     data.warga = w.data || [];
+   }
+
+   if (isAdmin()) {
+     const u = await db.from('profiles').select('*').order('created_at', { ascending: true });
+     data.users = u.data || [];
+   }
+
+   renderAll();
+ }
+
+ async function loadIuranBulan() {
+   const { data: iu } = await db.from('iuran').select('*');
+   data.allIuran = iu || [];
+   renderIuran();
+ }
 
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('hidden'); }
 
@@ -889,58 +950,121 @@
       loadAllData();
     }
 
-    // CRUD CHECKLIST IURAN & PIC COLLECTOR
+    // CRUD CHECKLIST IURAN & PIC COLLECTOR (MULTI-BULAN & TRACK TUNGGAKAN)
+    function setJumlahBulan(n) {
+      document.getElementById('iu-jumlah-bulan').value = n;
+      updateIuranPreview();
+    }
+
+    function updateIuranPreview() {
+      const status = document.getElementById('iu-status').value;
+      const isPaid = status === 'Sudah';
+      document.getElementById('iu-multi-wrap').classList.toggle('hidden', !isPaid);
+      document.getElementById('iu-sync-wrap').classList.toggle('hidden', !isPaid);
+      if (!isPaid) return;
+
+      const startBulan = document.getElementById('iu-bulan-mulai').value || document.getElementById('iuran-bulan').value;
+      const jml = Math.max(1, Math.min(24, Number(document.getElementById('iu-jumlah-bulan').value) || 1));
+      const perBulan = Number(document.getElementById('iu-nominal').value) || 30000;
+
+      const listBulan = [];
+      for (let i = 0; i < jml; i++) listBulan.push(addMonths(startBulan, i));
+      const labelBulan = listBulan.map(formatBulanIndo).join(', ');
+
+      document.getElementById('iu-preview').innerHTML =
+        `Total dibayar: <b>${rp(perBulan * jml)}</b> (${jml} bulan)<br>` +
+        `<span class="text-[11px]">Otomatis ditandai Lunas untuk: <b>${esc(labelBulan)}</b></span>`;
+    }
+
     function openIuranModal(wargaId) {
       if (!canManageIuran()) return;
+      const selectedBulan = document.getElementById('iuran-bulan').value || bulanSekarang;
+      const mulaiBulan = document.getElementById('iuran-mulai').value || selectedBulan;
       const w = data.wargaPublik.find(x => x.id === wargaId);
-      const rec = data.iuran.find(x => x.warga_id === wargaId);
-      const bulan = document.getElementById('iuran-bulan').value;
+      const rec = data.allIuran.find(x => x.warga_id === wargaId && x.bulan === selectedBulan);
+
+      const range = getMonthRange(mulaiBulan <= selectedBulan ? mulaiBulan : selectedBulan, selectedBulan);
+      const unpaid = range.filter(m => {
+        const r = data.allIuran.find(x => x.warga_id === wargaId && x.bulan === m);
+        return !r || r.status !== 'Sudah';
+      });
 
       document.getElementById('iu-warga-id').value = wargaId;
-      document.getElementById('iu-modal-info').textContent = `${w.nama} (${w.alamat}) — Bulan ${bulan}`;
-      document.getElementById('iu-prev-status').value = rec ? rec.status : 'Belum';
+      document.getElementById('iu-modal-info').textContent = `${w.nama} (${w.alamat})`;
       document.getElementById('iu-status').value = rec ? rec.status : 'Sudah';
-      document.getElementById('iu-pic').value = rec && rec.pic_collector !== '-' ? rec.pic_collector : '';
+      document.getElementById('iu-bulan-mulai').value = (!rec || rec.status !== 'Sudah') && unpaid.length ? unpaid[0] : selectedBulan;
+      document.getElementById('iu-jumlah-bulan').value = (!rec || rec.status !== 'Sudah') && unpaid.length > 1 ? unpaid.length : 1;
       document.getElementById('iu-nominal').value = rec ? rec.nominal : 30000;
+      document.getElementById('iu-pic').value = rec && rec.pic_collector !== '-' ? rec.pic_collector : '';
       document.getElementById('iu-tanggal').value = (rec && rec.tanggal_bayar) ? rec.tanggal_bayar : new Date().toISOString().split('T')[0];
 
-      const pics = [...new Set(data.iuran.map(i => i.pic_collector).filter(p => p && p !== '-'))];
+      const pics = [...new Set(data.allIuran.map(i => i.pic_collector).filter(p => p && p !== '-'))];
       document.getElementById('pic-suggestions').innerHTML = pics.map(p => `<option value="${esc(p)}">`).join('');
 
+      updateIuranPreview();
       openModal('modal-iuran');
     }
 
     async function saveIuran(e) {
       e.preventDefault();
       const wargaId = Number(document.getElementById('iu-warga-id').value);
-      const prevStatus = document.getElementById('iu-prev-status').value;
       const status = document.getElementById('iu-status').value;
+      const startBulan = document.getElementById('iu-bulan-mulai').value || document.getElementById('iuran-bulan').value;
       const pic = document.getElementById('iu-pic').value.trim() || '-';
-      const nominal = Number(document.getElementById('iu-nominal').value);
-      const tanggalBayar = status === 'Sudah' ? (document.getElementById('iu-tanggal').value || new Date().toISOString().split('T')[0]) : null;
-      const bulan = document.getElementById('iuran-bulan').value;
+      const perBulan = Number(document.getElementById('iu-nominal').value) || 30000;
       const syncKas = document.getElementById('iu-sync-kas').checked;
 
-      const { error } = await db.from('iuran').upsert([{
+      if (status === 'Belum') {
+        const { error } = await db.from('iuran').upsert([{
+          warga_id: wargaId,
+          bulan: startBulan,
+          nominal: perBulan,
+          status: 'Belum',
+          pic_collector: pic,
+          tanggal_bayar: null
+        }], { onConflict: 'warga_id,bulan' });
+        if (error) return alert(error.message);
+        closeModal('modal-iuran');
+        loadAllData();
+        return;
+      }
+
+      const jml = Math.max(1, Math.min(24, Number(document.getElementById('iu-jumlah-bulan').value) || 1));
+      const tanggalBayar = document.getElementById('iu-tanggal').value || new Date().toISOString().split('T')[0];
+
+      const targetMonths = [];
+      for (let i = 0; i < jml; i++) targetMonths.push(addMonths(startBulan, i));
+
+      const rows = targetMonths.map(bulan => ({
         warga_id: wargaId,
         bulan,
-        nominal,
-        status,
+        nominal: perBulan,
+        status: 'Sudah',
         pic_collector: pic,
         tanggal_bayar: tanggalBayar
-      }], { onConflict: 'warga_id,bulan' });
+      }));
 
+      const { error } = await db.from('iuran').upsert(rows, { onConflict: 'warga_id,bulan' });
       if (error) return alert(error.message);
 
-      if (syncKas && prevStatus !== 'Sudah' && status === 'Sudah') {
-        const w = data.wargaPublik.find(x => x.id === wargaId);
-        await db.from('keuangan').insert([{
-          tanggal: tanggalBayar,
-          jenis: 'Pemasukan',
-          kategori: 'Iuran Warga',
-          keterangan: `Iuran ${bulan} - ${w.nama} (${w.alamat}) [PIC: ${pic}]`,
-          nominal
-        }]);
+      if (syncKas) {
+        const newlyPaid = targetMonths.filter(m => {
+          const ex = data.allIuran.find(x => x.warga_id === wargaId && x.bulan === m);
+          return !ex || ex.status !== 'Sudah';
+        });
+        if (newlyPaid.length > 0) {
+          const w = data.wargaPublik.find(x => x.id === wargaId);
+          const labelBulan = newlyPaid.length === 1
+            ? newlyPaid[0]
+            : `${newlyPaid[0]} s/d ${newlyPaid[newlyPaid.length - 1]} (${newlyPaid.length} bln)`;
+          await db.from('keuangan').insert([{
+            tanggal: tanggalBayar,
+            jenis: 'Pemasukan',
+            kategori: 'Iuran Warga',
+            keterangan: `Iuran ${labelBulan} - ${w.nama} (${w.alamat}) [PIC: ${pic}]`,
+            nominal: perBulan * newlyPaid.length
+          }]);
+        }
       }
 
       closeModal('modal-iuran');
@@ -1056,11 +1180,35 @@
     }
 
     function renderIuran() {
+      const selectedBulan = document.getElementById('iuran-bulan').value || bulanSekarang;
+      const startInput = document.getElementById('iuran-mulai');
+      if (!startInput.value) {
+        const savedStart = localStorage.getItem('si_rt_mulai_tunggakan');
+        const earliestDb = data.allIuran.length ? data.allIuran.map(x => x.bulan).sort()[0] : selectedBulan;
+        startInput.value = savedStart || (earliestDb < selectedBulan ? earliestDb : selectedBulan);
+      }
+      const mulaiBulan = startInput.value <= selectedBulan ? startInput.value : selectedBulan;
+      const rangeBulan = getMonthRange(mulaiBulan, selectedBulan);
+
       const q = document.getElementById('search-iuran').value.toLowerCase();
       const filterStatus = document.getElementById('filter-iuran').value;
 
       const combined = data.wargaPublik.map(w => {
-        const rec = data.iuran.find(x => x.warga_id === w.id);
+        const rec = data.allIuran.find(x => x.warga_id === w.id && x.bulan === selectedBulan);
+        const unpaidMonths = rangeBulan.filter(m => {
+          const r = data.allIuran.find(x => x.warga_id === w.id && x.bulan === m);
+          return !r || r.status !== 'Sudah';
+        });
+        const totalTunggakan = unpaidMonths.reduce((sum, m) => {
+          const r = data.allIuran.find(x => x.warga_id === w.id && x.bulan === m);
+          return sum + (r ? Number(r.nominal) : 30000);
+        }, 0);
+
+        const paidMonths = data.allIuran
+          .filter(x => x.warga_id === w.id && x.status === 'Sudah')
+          .map(x => x.bulan).sort();
+        const latestPaid = paidMonths.length ? paidMonths[paidMonths.length - 1] : null;
+
         return {
           wargaId: w.id,
           nama: w.nama,
@@ -1068,28 +1216,35 @@
           statusBayar: rec ? rec.status : 'Belum',
           pic: rec ? rec.pic_collector : '-',
           nominal: rec ? Number(rec.nominal) : 30000,
-          tanggalBayar: rec && rec.tanggal_bayar ? rec.tanggal_bayar : null
+          tanggalBayar: rec && rec.tanggal_bayar ? rec.tanggal_bayar : null,
+          unpaidMonths,
+          totalTunggakan,
+          latestPaid
         };
       });
 
       const sudahCount = combined.filter(x => x.statusBayar === 'Sudah').length;
       const belumCount = combined.length - sudahCount;
       const totalTerkumpul = combined.filter(x => x.statusBayar === 'Sudah').reduce((s, x) => s + x.nominal, 0);
+      const totalAkumulasiTunggakan = combined.reduce((s, x) => s + x.totalTunggakan, 0);
 
       document.getElementById('iu-sudah').textContent = `${sudahCount} Rumah`;
       document.getElementById('iu-belum').textContent = `${belumCount} Rumah`;
+      document.getElementById('iu-tunggakan-total').textContent = rp(totalAkumulasiTunggakan);
       document.getElementById('iu-total').textContent = rp(totalTerkumpul);
       document.getElementById('stat-iuran-lunas').textContent = `${sudahCount}/${combined.length}`;
 
       const filtered = combined.filter(item => {
         const matchQ = item.nama.toLowerCase().includes(q) || item.alamat.toLowerCase().includes(q) || item.pic.toLowerCase().includes(q);
-        const matchS = filterStatus === 'Semua' || item.statusBayar === filterStatus;
+        const matchS = filterStatus === 'Semua'
+          || (filterStatus === 'Sudah' && item.statusBayar === 'Sudah')
+          || (filterStatus === 'Belum' && (item.statusBayar === 'Belum' || item.unpaidMonths.length > 0));
         return matchQ && matchS;
       });
 
       const tbody = document.getElementById('table-iuran');
       if (data.wargaPublik.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data warga. Pengurus perlu menambahkan warga di menu Data Warga terlebih dahulu.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data warga.</td></tr>`;
         return;
       }
       if (filtered.length === 0) {
@@ -1099,11 +1254,21 @@
 
       tbody.innerHTML = filtered.map(item => {
         const isPaid = item.statusBayar === 'Sudah';
+        const jmlTunggakan = item.unpaidMonths.length;
+        const badgeTunggakan = jmlTunggakan > 1
+          ? `<div class="mt-1 text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 inline-block px-2 py-0.5 rounded">⚠️ Menunggak ${jmlTunggakan} bln: ${rp(item.totalTunggakan)} (${item.unpaidMonths.map(formatBulanIndo).join(', ')})</div>`
+          : (jmlTunggakan === 1 && isPaid
+              ? `<div class="mt-1 text-[11px] text-amber-700">⚠️ Ada 1 bln belum lunas: ${formatBulanIndo(item.unpaidMonths[0])} (${rp(item.totalTunggakan)})</div>`
+              : '');
+        const badgeAdvance = (isPaid && item.latestPaid && item.latestPaid > selectedBulan && jmlTunggakan === 0)
+          ? `<div class="mt-1 text-[11px] font-medium text-blue-700">🌟 Lunas s/d ${formatBulanIndo(item.latestPaid)}</div>`
+          : '';
+
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 text-center">
               ${canManageIuran()
-                ? `<input type="checkbox" ${isPaid ? 'checked' : ''} onclick="event.preventDefault(); openIuranModal(${item.wargaId})" class="w-4 h-4 accent-emerald-700 cursor-pointer" title="Klik untuk update pembayaran & PIC" />`
+                ? `<input type="checkbox" ${isPaid ? 'checked' : ''} onclick="event.preventDefault(); openIuranModal(${item.wargaId})" class="w-4 h-4 accent-emerald-700 cursor-pointer" />`
                 : `<span class="text-base">${isPaid ? '✅' : '⬜'}</span>`
               }
             </td>
@@ -1115,7 +1280,9 @@
               <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
                 ${isPaid ? 'Sudah Bayar' : 'Belum Bayar'}
               </span>
-              ${item.tanggalBayar ? `<div class="text-[11px] text-slate-400 mt-0.5">Tgl: ${esc(item.tanggalBayar)}</div>` : ''}
+              ${item.tanggalBayar ? `<span class="text-[11px] text-slate-400 ml-1">(${esc(item.tanggalBayar)})</span>` : ''}
+              ${badgeTunggakan}
+              ${badgeAdvance}
             </td>
             <td class="px-4 py-3"><span class="text-slate-700 font-medium">${esc(item.pic)}</span></td>
             <td class="px-4 py-3 text-right font-medium text-slate-700">${rp(item.nominal)}</td>
