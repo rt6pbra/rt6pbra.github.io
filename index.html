@@ -28,7 +28,7 @@
       </div>
 
       <div id="config-warning" class="hidden bg-amber-50 border border-amber-300 text-amber-800 text-xs p-3 rounded-lg">
-        ⚠️ Anda belum mengisi <b>SUPABASE_URL</b> dan <b>SUPABASE_ANON_KEY</b> di dalam kode <code>index.html</code>.
+        ⚠️ Anda belum mengisi <b>SUPABASE_ANON_KEY</b> di dalam kode <code>index.html</code>.
       </div>
 
       <div class="flex border-b border-slate-200 text-sm font-medium">
@@ -37,7 +37,6 @@
       </div>
 
       <form onsubmit="handleAuth(event)" class="space-y-3 text-sm">
-        <!-- Mode Login -->
         <div id="login-fields" class="space-y-3">
           <div>
             <label class="block text-slate-600 mb-1">Email atau No. HP *</label>
@@ -45,7 +44,6 @@
           </div>
         </div>
 
-        <!-- Mode Daftar -->
         <div id="register-fields" class="hidden space-y-3">
           <div>
             <label class="block text-slate-600 mb-1">Nama Lengkap *</label>
@@ -396,7 +394,7 @@
             <li><b>Admin / Ketua RT:</b> Akses penuh ke semua menu termasuk mengubah hak akses user lain.</li>
             <li><b>Bendahara:</b> Bisa tambah/edit <i>Keuangan Kas RT</i>, <i>Checklist Iuran & PIC</i>, serta <i>Pengumuman & Aduan</i>.</li>
             <li><b>Sekretaris:</b> Bisa kelola <i>Data Warga</i>, setujui/cetak <i>Surat Pengantar</i>, <i>Checklist Iuran</i>, serta <i>Pengumuman & Aduan</i>.</li>
-            <li><b>Warga:</b> Hanya membaca transparansi kas, checklist iuran, pengumuman, mengajukan surat sendiri, dan kirim aduan.</li>
+            <li><b>Warga:</b> Hanya membaca transparansi kas, checklist iuran, pengumuman di Dashboard, mengajukan surat sendiri, dan kirim aduan.</li>
           </ul>
         </div>
 
@@ -439,72 +437,73 @@
     </div>
   </div>
 
-  function addMonths(ym, count) {
-   const [y, m] = ym.split('-').map(Number);
-   const d = new Date(y, m - 1 + count, 1);
-   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
- }
+  <!-- MODAL UPDATE IURAN & PIC COLLECTOR -->
+  <div id="modal-iuran" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
+      <div>
+        <h3 class="text-lg font-bold">Update Pembayaran Iuran</h3>
+        <p id="iu-modal-info" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+      <form onsubmit="saveIuran(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="iu-warga-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 mb-1">Status *</label>
+            <select id="iu-status" onchange="updateIuranPreview()" class="w-full border rounded-lg px-3 py-2 bg-white">
+              <option value="Sudah">✅ Sudah Bayar</option>
+              <option value="Belum">⏳ Belum Bayar</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">Mulai Dari Bulan *</label>
+            <input id="iu-bulan-mulai" type="month" onchange="updateIuranPreview()" class="w-full border rounded-lg px-3 py-2" />
+          </div>
+        </div>
 
- function getMonthRange(startYm, endYm) {
-   if (!startYm || !endYm || startYm > endYm) return [];
-   const res = [];
-   let cur = startYm;
-   let guard = 0;
-   while (cur <= endYm && guard < 60) {
-     res.push(cur);
-     cur = addMonths(cur, 1);
-     guard++;
-   }
-   return res;
- }
+        <div id="iu-multi-wrap" class="space-y-2">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-600 mb-1">Jumlah Bulan *</label>
+              <input id="iu-jumlah-bulan" type="number" min="1" max="24" value="1" oninput="updateIuranPreview()" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-slate-600 mb-1">Iuran per Bulan (Rp) *</label>
+              <input id="iu-nominal" required type="number" min="1000" step="1000" value="30000" oninput="updateIuranPreview()" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button type="button" onclick="setJumlahBulan(1)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200">1 Bln</button>
+            <button type="button" onclick="setJumlahBulan(2)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200">2 Bln</button>
+            <button type="button" onclick="setJumlahBulan(3)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200">3 Bln</button>
+            <button type="button" onclick="setJumlahBulan(6)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200">6 Bln</button>
+            <button type="button" onclick="setJumlahBulan(12)" class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200 font-medium">12 Bln (1 Thn)</button>
+          </div>
+          <div id="iu-preview" class="text-xs bg-blue-50 border border-blue-200 text-blue-900 p-2.5 rounded-lg"></div>
+        </div>
 
- function formatBulanIndo(ym) {
-   if (!ym) return '-';
-   const [y, m] = ym.split('-').map(Number);
-   return new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1));
- }
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 mb-1">Nama PIC Collector *</label>
+            <input id="iu-pic" required list="pic-suggestions" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Contoh: Bu Supri" />
+            <datalist id="pic-suggestions"></datalist>
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">Tanggal Bayar</label>
+            <input id="iu-tanggal" type="date" class="w-full border rounded-lg px-3 py-2" />
+          </div>
+        </div>
 
- function saveStartBulan() {
-   const val = document.getElementById('iuran-mulai').value;
-   if (val) localStorage.setItem('si_rt_mulai_tunggakan', val);
-   renderIuran();
- }
-
- async function loadAllData() {
-   const [keu, sur, peng, adu, wp, iu] = await Promise.all([
-     db.from('keuangan').select('*').order('tanggal', { ascending: false }),
-     db.from('surat').select('*').order('created_at', { ascending: false }),
-     db.from('pengumuman').select('*').order('created_at', { ascending: false }),
-     db.from('aduan').select('*').order('created_at', { ascending: false }),
-     db.rpc('get_warga_publik'),
-     db.from('iuran').select('*')
-   ]);
-
-   data.keuangan = keu.data || [];
-   data.surat = sur.data || [];
-   data.pengumuman = peng.data || [];
-   data.aduan = adu.data || [];
-   data.wargaPublik = wp.data || [];
-   data.allIuran = iu.data || [];
-
-   if (canManageWargaSurat()) {
-     const w = await db.from('warga').select('*').order('alamat', { ascending: true });
-     data.warga = w.data || [];
-   }
-
-   if (isAdmin()) {
-     const u = await db.from('profiles').select('*').order('created_at', { ascending: true });
-     data.users = u.data || [];
-   }
-
-   renderAll();
- }
-
- async function loadIuranBulan() {
-   const { data: iu } = await db.from('iuran').select('*');
-   data.allIuran = iu || [];
-   renderIuran();
- }
+        <label id="iu-sync-wrap" class="flex items-center gap-2 text-xs text-slate-700 bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg cursor-pointer">
+          <input id="iu-sync-kas" type="checkbox" checked class="rounded text-emerald-700" />
+          <span>Otomatis catat totalnya sebagai <b>Pemasukan Kas RT</b></span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-iuran')" class="px-4 py-2 rounded-lg border">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 text-white font-medium">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- MODAL KEUANGAN -->
   <div id="modal-keuangan" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
@@ -627,13 +626,13 @@
 
   <script>
     // ========================================================
-    // GANTI 2 BARIS INI DENGAN MILIK SUPABASE ANDA
+    // TEMPEL ANON KEY SUPABASE ANDA DI BARIS KEDUA (DALAM KUTIP)
     // ========================================================
     const SUPABASE_URL = 'https://ecshzvhbtkrdewgshrtr.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVjc2h6dmhidGtyZGV3Z3NocnRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNjMxNzMsImV4cCI6MjExMjkzOTE3M30.1Si6EB7kHdkB6GCWN0EcsoaRAsw1aTWx_2Umo_YbVD4';
     // ========================================================
 
-    const isConfigured = !SUPABASE_URL.includes('MASUKKAN_') && !SUPABASE_ANON_KEY.includes('MASUKKAN_');
+    const isConfigured = !SUPABASE_ANON_KEY.includes('TEMPEL_');
     if (!isConfigured) document.getElementById('config-warning').classList.remove('hidden');
 
     const db = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -649,7 +648,6 @@
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const rp = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
 
-    // Helper Hak Akses per Role
     const isAdmin = () => ['admin', 'ketua_rt'].includes(currentProfile.role);
     const canManageKeuangan = () => ['admin', 'ketua_rt', 'bendahara'].includes(currentProfile.role);
     const canManageWargaSurat = () => ['admin', 'ketua_rt', 'sekretaris'].includes(currentProfile.role);
@@ -687,7 +685,7 @@
 
     async function handleAuth(e) {
       e.preventDefault();
-      if (!db) return alert('Isi SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu!');
+      if (!db) return alert('Isi SUPABASE_ANON_KEY terlebih dahulu!');
       const errBox = document.getElementById('auth-error');
       errBox.classList.add('hidden');
       const password = document.getElementById('auth-password').value;
@@ -769,88 +767,88 @@
       document.getElementById('user-info-role').textContent = roleLabel;
       document.getElementById('mobile-role-badge').textContent = `${currentProfile.nama} (${roleLabel})`;
 
-      // Atur visibilitas menu & tombol sesuai Role
       document.getElementById('nav-warga').classList.toggle('hidden', !canManageWargaSurat());
       document.getElementById('card-stat-warga').classList.toggle('hidden', !canManageWargaSurat());
       document.getElementById('nav-users').classList.toggle('hidden', !isAdmin());
       document.getElementById('btn-add-keuangan').classList.toggle('hidden', !canManageKeuangan());
       document.getElementById('btn-add-pengumuman').classList.toggle('hidden', !canManagePengumuman());
+      document.getElementById('col-iuran-aksi').classList.toggle('hidden', !canManageIuran());
+
       document.getElementById('box-pengumuman').classList.toggle('hidden', !canManagePengumuman());
       document.getElementById('grid-info-aduan').className = canManagePengumuman()
         ? 'grid grid-cols-1 lg:grid-cols-2 gap-6'
         : 'grid grid-cols-1 gap-6';
       document.getElementById('nav-info-label').textContent = canManagePengumuman() ? 'Info & Aduan' : 'Aduan Warga';
-      document.getElementById('col-iuran-aksi').classList.toggle('hidden', !canManageIuran());
 
       await loadAllData();
     }
 
     function addMonths(ym, count) {
-   const [y, m] = ym.split('-').map(Number);
-   const d = new Date(y, m - 1 + count, 1);
-   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
- }
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + count, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
 
- function getMonthRange(startYm, endYm) {
-   if (!startYm || !endYm || startYm > endYm) return [];
-   const res = [];
-   let cur = startYm;
-   let guard = 0;
-   while (cur <= endYm && guard < 60) {
-     res.push(cur);
-     cur = addMonths(cur, 1);
-     guard++;
-   }
-   return res;
- }
+    function getMonthRange(startYm, endYm) {
+      if (!startYm || !endYm || startYm > endYm) return [];
+      const res = [];
+      let cur = startYm;
+      let guard = 0;
+      while (cur <= endYm && guard < 60) {
+        res.push(cur);
+        cur = addMonths(cur, 1);
+        guard++;
+      }
+      return res;
+    }
 
- function formatBulanIndo(ym) {
-   if (!ym) return '-';
-   const [y, m] = ym.split('-').map(Number);
-   return new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1));
- }
+    function formatBulanIndo(ym) {
+      if (!ym) return '-';
+      const [y, m] = ym.split('-').map(Number);
+      return new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1));
+    }
 
- function saveStartBulan() {
-   const val = document.getElementById('iuran-mulai').value;
-   if (val) localStorage.setItem('si_rt_mulai_tunggakan', val);
-   renderIuran();
- }
+    function saveStartBulan() {
+      const val = document.getElementById('iuran-mulai').value;
+      if (val) localStorage.setItem('si_rt_mulai_tunggakan', val);
+      renderIuran();
+    }
 
- async function loadAllData() {
-   const [keu, sur, peng, adu, wp, iu] = await Promise.all([
-     db.from('keuangan').select('*').order('tanggal', { ascending: false }),
-     db.from('surat').select('*').order('created_at', { ascending: false }),
-     db.from('pengumuman').select('*').order('created_at', { ascending: false }),
-     db.from('aduan').select('*').order('created_at', { ascending: false }),
-     db.rpc('get_warga_publik'),
-     db.from('iuran').select('*')
-   ]);
+    async function loadAllData() {
+      const [keu, sur, peng, adu, wp, iu] = await Promise.all([
+        db.from('keuangan').select('*').order('tanggal', { ascending: false }),
+        db.from('surat').select('*').order('created_at', { ascending: false }),
+        db.from('pengumuman').select('*').order('created_at', { ascending: false }),
+        db.from('aduan').select('*').order('created_at', { ascending: false }),
+        db.rpc('get_warga_publik'),
+        db.from('iuran').select('*')
+      ]);
 
-   data.keuangan = keu.data || [];
-   data.surat = sur.data || [];
-   data.pengumuman = peng.data || [];
-   data.aduan = adu.data || [];
-   data.wargaPublik = wp.data || [];
-   data.allIuran = iu.data || [];
+      data.keuangan = keu.data || [];
+      data.surat = sur.data || [];
+      data.pengumuman = peng.data || [];
+      data.aduan = adu.data || [];
+      data.wargaPublik = wp.data || [];
+      data.allIuran = iu.data || [];
 
-   if (canManageWargaSurat()) {
-     const w = await db.from('warga').select('*').order('alamat', { ascending: true });
-     data.warga = w.data || [];
-   }
+      if (canManageWargaSurat()) {
+        const w = await db.from('warga').select('*').order('alamat', { ascending: true });
+        data.warga = w.data || [];
+      }
 
-   if (isAdmin()) {
-     const u = await db.from('profiles').select('*').order('created_at', { ascending: true });
-     data.users = u.data || [];
-   }
+      if (isAdmin()) {
+        const u = await db.from('profiles').select('*').order('created_at', { ascending: true });
+        data.users = u.data || [];
+      }
 
-   renderAll();
- }
+      renderAll();
+    }
 
- async function loadIuranBulan() {
-   const { data: iu } = await db.from('iuran').select('*');
-   data.allIuran = iu || [];
-   renderIuran();
- }
+    async function loadIuranBulan() {
+      const { data: iu } = await db.from('iuran').select('*');
+      data.allIuran = iu || [];
+      renderIuran();
+    }
 
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('hidden'); }
 
@@ -880,11 +878,8 @@
       }
       const { error } = await db.from('profiles').update({ role: newRole }).eq('id', userId);
       if (error) return alert('Gagal mengubah role: ' + error.message);
-      if (userId === currentUser.id) {
-        location.reload();
-      } else {
-        loadAllData();
-      }
+      if (userId === currentUser.id) location.reload();
+      else loadAllData();
     }
 
     function renderUsers() {
@@ -895,7 +890,8 @@
       }
 
       tbody.innerHTML = data.users.map(u => {
-        const displayEmail = (u.email && !/^rt06\.\d+@gmail\.com$/.test(u.email)) ? u.email : '-';
+        const isSynth = u.email && (u.email.endsWith('@sirt06.id') || /^rt06\.\d+@gmail\.com$/.test(u.email));
+        const displayEmail = (u.email && !isSynth) ? u.email : '-';
         const displayHp = u.no_hp ? ('0' + u.no_hp.replace(/^62/, '')) : '-';
         const badgeColor = u.role === 'warga' ? 'bg-slate-100 text-slate-700' : 'bg-emerald-100 text-emerald-700';
 
@@ -1374,10 +1370,6 @@
         </div>`).join('') : '<p class="text-sm text-slate-400">Belum ada aduan.</p>';
     }
 
-    if (db) {
-      db.auth.getSession().then(({ data: { session } }) => initSession(session));
-      db.auth.onAuthStateChange((_event, session) => initSession(session));
-    }
     function updateClock() {
       const now = new Date();
       const h = now.getHours();
@@ -1412,6 +1404,11 @@
     }
     updateClock();
     setInterval(updateClock, 1000);
+
+    if (db) {
+      db.auth.getSession().then(({ data: { session } }) => initSession(session));
+      db.auth.onAuthStateChange((_event, session) => initSession(session));
+    }
   </script>
 </body>
 </html>
