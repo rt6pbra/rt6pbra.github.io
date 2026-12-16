@@ -114,7 +114,7 @@
           <span>📄</span> Surat Pengantar
         </button>
         <button onclick="switchTab('pengumuman')" data-tab="pengumuman" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
-          <span>📢</span> Info & Aduan
+          <span>📢</span> <span id="nav-info-label">Info & Aduan</span>
         </button>
         <button id="nav-users" onclick="switchTab('users')" data-tab="users" class="nav-btn hidden w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
           <span>🛡️</span> Kelola Akses User
@@ -354,8 +354,8 @@
 
       <!-- PENGUMUMAN & ADUAN -->
       <section id="tab-pengumuman" class="tab-section hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="space-y-4">
+        <div id="grid-info-aduan" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div id="box-pengumuman" class="space-y-4">
             <div class="flex justify-between items-center">
               <h2 class="text-xl font-bold">📢 Papan Pengumuman</h2>
               <button id="btn-add-pengumuman" onclick="openModal('modal-pengumuman')" class="hidden bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium">+ Tambah</button>
@@ -742,6 +742,11 @@
       document.getElementById('nav-users').classList.toggle('hidden', !isAdmin());
       document.getElementById('btn-add-keuangan').classList.toggle('hidden', !canManageKeuangan());
       document.getElementById('btn-add-pengumuman').classList.toggle('hidden', !canManagePengumuman());
+      document.getElementById('box-pengumuman').classList.toggle('hidden', !canManagePengumuman());
+      document.getElementById('grid-info-aduan').className = canManagePengumuman()
+        ? 'grid grid-cols-1 lg:grid-cols-2 gap-6'
+        : 'grid grid-cols-1 gap-6';
+      document.getElementById('nav-info-label').textContent = canManagePengumuman() ? 'Info & Aduan' : 'Aduan Warga';
       document.getElementById('col-iuran-aksi').classList.toggle('hidden', !canManageIuran());
 
       await loadAllData();
@@ -1141,7 +1146,7 @@
       document.getElementById('keu-keluar').textContent = rp(keluar);
       document.getElementById('keu-saldo').textContent = rp(saldo);
 
-      document.getElementById('dash-pengumuman').innerHTML = data.pengumuman.slice(0, 3).map(p => `
+      document.getElementById('dash-pengumuman').innerHTML = data.pengumuman.slice(0, 5).map(p => `
         <div class="border-l-4 border-emerald-600 pl-3 py-1">
           <p class="font-medium">${esc(p.judul)}</p>
           <p class="text-xs text-slate-500">${esc(p.tanggal)} — ${esc(p.isi)}</p>
