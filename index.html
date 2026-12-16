@@ -223,7 +223,7 @@
               <tr>
                 <th class="px-4 py-3">Nama</th>
                 <th class="px-4 py-3">NIK / KK</th>
-                <th class="px-4 py-3">Alamat / Blok</th>
+                <th class="px-4 py-3">Blok / No</th>
                 <th class="px-4 py-3">Status</th>
                 <th class="px-4 py-3">No. HP</th>
                 <th class="px-4 py-3 text-right">Aksi</th>
@@ -286,7 +286,7 @@
             <thead class="bg-slate-50 text-slate-600 border-b">
               <tr>
                 <th class="px-4 py-3 w-12 text-center">Ceklis</th>
-                <th class="px-4 py-3">Blok / Rumah & Nama Warga</th>
+                <th class="px-4 py-3">Blok / No & Nama Warga</th>
                 <th class="px-4 py-3">Status & Track Tunggakan</th>
                 <th class="px-4 py-3">PIC Collector</th>
                 <th class="px-4 py-3 text-right">Iuran / Bln</th>
@@ -647,6 +647,11 @@
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const rp = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
+    function formatBlokNo(raw) {
+      let s = String(raw || '').trim().toUpperCase().replace(/\b(BLOK|NO\.?)\b/gi, '').trim();
+      const m = s.match(/^([A-Z]+)\s*[\/\- ]*\s*(\d+.*)$/);
+      return m ? `${m[1]} / ${m[2].trim()}` : s;
+    }
 
     const isAdmin = () => ['admin', 'ketua_rt'].includes(currentProfile.role);
     const canManageKeuangan = () => ['admin', 'ketua_rt', 'bendahara'].includes(currentProfile.role);
@@ -931,7 +936,7 @@
         nama: document.getElementById('w-nama').value.trim(),
         nik: document.getElementById('w-nik').value.trim(),
         kk: document.getElementById('w-kk').value.trim(),
-        alamat: document.getElementById('w-alamat').value.trim(),
+        alamat: formatBlokNo(document.getElementById('w-alamat').value),
         status: document.getElementById('w-status').value,
         hp: document.getElementById('w-hp').value.trim() || '-'
       }]);
@@ -1168,7 +1173,7 @@
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-medium">${esc(w.nama)}</td>
           <td class="px-4 py-3 text-xs"><div>${esc(w.nik)}</div><div class="text-slate-400">KK: ${esc(w.kk)}</div></td>
-          <td class="px-4 py-3">${esc(w.alamat)}</td>
+          <td class="px-4 py-3 font-medium">${esc(formatBlokNo(w.alamat))}</td>
           <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs ${w.status==='Tetap'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(w.status)}</span></td>
           <td class="px-4 py-3">${esc(w.hp)}</td>
           <td class="px-4 py-3 text-right"><button onclick="deleteWarga(${w.id})" class="text-rose-600 text-xs hover:underline">Hapus</button></td>
@@ -1269,7 +1274,7 @@
               }
             </td>
             <td class="px-4 py-3">
-              <div class="font-semibold text-slate-800">${esc(item.alamat)}</div>
+              <div class="font-semibold text-slate-800">${esc(formatBlokNo(item.alamat))}</div>
               <div class="text-xs text-slate-500">${esc(item.nama)}</div>
             </td>
             <td class="px-4 py-3">
