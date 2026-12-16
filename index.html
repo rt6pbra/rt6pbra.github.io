@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Si-RT Online — RT 06 / RW 022 Perum Bukit Randu Asri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 24px; background: white; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased">
+
+  <!-- HALAMAN LOGIN / DAFTAR -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 max-w-md w-full p-6 space-y-5">
+      <div class="text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 text-2xl mb-2">🏘️</div>
+        <h1 class="text-2xl font-bold text-slate-800">Si-RT Online</h1>
+        <p class="text-sm font-medium text-emerald-700 mt-1">RT 06 / RW 022 Perum Bukit Randu Asri</p>
+        <p class="text-xs text-slate-500">Kelurahan Cibadak, Kabupaten Sukabumi 43351</p>
+      </div>
+
+      <div id="config-warning" class="hidden bg-amber-50 border border-amber-300 text-amber-800 text-xs p-3 rounded-lg">
+        ⚠️ Anda belum mengisi <b>SUPABASE_URL</b> dan <b>SUPABASE_ANON_KEY</b> di dalam kode <code>index.html</code>.
+      </div>
+
+      <div class="flex border-b border-slate-200 text-sm font-medium">
+        <button id="btn-mode-login" onclick="setAuthMode('login')" class="flex-1 py-2 border-b-2 border-emerald-700 text-emerald-700">Masuk</button>
+        <button id="btn-mode-register" onclick="setAuthMode('register')" class="flex-1 py-2 text-slate-500">Daftar Akun Baru</button>
+      </div>
+
+      <form onsubmit="handleAuth(event)" class="space-y-3 text-sm">
+        <!-- Mode Login -->
+        <div id="login-fields" class="space-y-3">
+          <div>
+            <label class="block text-slate-600 mb-1">Email atau No. HP *</label>
+            <input id="login-identifier" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="email@contoh.com atau 081234567890" />
+          </div>
+        </div>
+
+        <!-- Mode Daftar -->
+        <div id="register-fields" class="hidden space-y-3">
+          <div>
+            <label class="block text-slate-600 mb-1">Nama Lengkap *</label>
+            <input id="reg-nama" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Nama lengkap Anda" />
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">No. HP / WhatsApp</label>
+            <input id="reg-hp" type="tel" class="w-full border rounded-lg px-3 py-2" placeholder="081234567890 (bisa untuk login)" />
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">Email (opsional jika sudah isi No. HP)</label>
+            <input id="reg-email" type="email" class="w-full border rounded-lg px-3 py-2" placeholder="email@contoh.com" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-600 mb-1">Password *</label>
+          <input id="auth-password" required minlength="6" type="password" class="w-full border rounded-lg px-3 py-2" placeholder="Minimal 6 karakter" />
+        </div>
+        <p id="auth-error" class="hidden text-xs text-rose-600 bg-rose-50 p-2 rounded"></p>
+        <button id="auth-submit-btn" type="submit" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-2.5 rounded-lg font-medium">
+          Masuk ke Aplikasi
+        </button>
+      </form>
+
+      <p class="text-xs text-center text-slate-500 italic pt-1">
+        "Ciptakan Kebersamaan dan Kerukunan Warga RT 06 dari Kita oleh kita dan untuk Kita"
+      </p>
+    </div>
+  </div>
+
+  <!-- HALAMAN UTAMA APLIKASI -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col md:flex-row">
+    <header class="md:hidden bg-emerald-700 text-white px-4 py-3 flex items-center justify-between shadow">
+      <div>
+        <h1 class="font-bold text-base leading-tight">Si-RT 06 / RW 022 Bukit Randu Asri</h1>
+        <p id="mobile-role-badge" class="text-xs text-emerald-100">Memuat...</p>
+      </div>
+      <button onclick="toggleSidebar()" class="p-2 rounded bg-emerald-600 hover:bg-emerald-500 text-sm">Menu ☰</button>
+    </header>
+
+    <aside id="sidebar" class="hidden md:flex md:flex-col w-full md:w-64 bg-emerald-800 text-white shrink-0">
+      <div class="p-5 border-b border-emerald-700">
+        <h1 class="text-lg font-bold tracking-wide">Si-RT 06 / RW 022</h1>
+        <p class="text-[11px] text-emerald-200 leading-snug mt-0.5">Perum Bukit Randu Asri, Kel. Cibadak, Kab. Sukabumi 43351</p>
+        <div class="mt-3 pt-2 border-t border-emerald-700/70">
+          <p id="user-info-name" class="text-xs text-emerald-100 font-medium">Memuat...</p>
+          <span id="user-info-role" class="inline-block mt-1 px-2 py-0.5 text-[10px] uppercase tracking-wider rounded bg-emerald-900 text-emerald-200">...</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 text-sm">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 bg-emerald-700 font-medium">
+          <span>📊</span> Dashboard
+        </button>
+        <button id="nav-warga" onclick="switchTab('warga')" data-tab="warga" class="nav-btn hidden w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
+          <span>👥</span> Data Warga
+        </button>
+        <button onclick="switchTab('iuran')" data-tab="iuran" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
+          <span>✅</span> Checklist Iuran
+        </button>
+        <button onclick="switchTab('keuangan')" data-tab="keuangan" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
+          <span>💰</span> Transparansi Kas
+        </button>
+        <button onclick="switchTab('surat')" data-tab="surat" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
+          <span>📄</span> Surat Pengantar
+        </button>
+        <button onclick="switchTab('pengumuman')" data-tab="pengumuman" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
+          <span>📢</span> Info & Aduan
+        </button>
+        <button id="nav-users" onclick="switchTab('users')" data-tab="users" class="nav-btn hidden w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
+          <span>🛡️</span> Kelola Akses User
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-emerald-700 space-y-2">
+        <button onclick="loadAllData()" class="w-full text-xs bg-emerald-700 hover:bg-emerald-600 px-3 py-2 rounded text-left">
+          🔄 Sinkronkan Data
+        </button>
+        <button onclick="handleLogout()" class="w-full text-xs bg-rose-700/80 hover:bg-rose-600 px-3 py-2 rounded text-left">
+          🚪 Keluar Akun
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab-section space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold">Dashboard Ringkasan</h2>
+          <p class="text-sm text-slate-500">RT 06 / RW 022 Perum Bukit Randu Asri — Kel. Cibadak, Kab. Sukabumi 43351</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div id="card-stat-warga" class="hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs font-medium text-slate-500 uppercase">Total Warga</p>
+            <p id="stat-warga" class="text-3xl font-bold text-emerald-700 mt-2">0</p>
+            <p id="stat-kk" class="text-xs text-slate-400 mt-1">0 KK</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs font-medium text-slate-500 uppercase">Saldo Kas RT</p>
+            <p id="stat-saldo" class="text-2xl font-bold text-blue-700 mt-2">Rp 0</p>
+            <p class="text-xs text-slate-400 mt-1">Transparan untuk warga</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs font-medium text-slate-500 uppercase">Iuran Bulan Ini</p>
+            <p id="stat-iuran-lunas" class="text-3xl font-bold text-emerald-600 mt-2">0/0</p>
+            <p class="text-xs text-slate-400 mt-1">Rumah sudah bayar</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs font-medium text-slate-500 uppercase">Surat Menunggu</p>
+            <p id="stat-surat" class="text-3xl font-bold text-amber-600 mt-2">0</p>
+            <p id="stat-aduan-mini" class="text-xs text-slate-400 mt-1">0 aduan diproses</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-semibold mb-3">📢 Pengumuman Terbaru</h3>
+            <div id="dash-pengumuman" class="space-y-3 text-sm"></div>
+          </div>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-semibold mb-3">💳 Transaksi Kas Terakhir</h3>
+            <div id="dash-transaksi" class="space-y-2 text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DATA WARGA (ADMIN / KETUA RT / SEKRETARIS) -->
+      <section id="tab-warga" class="tab-section hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold">Data Warga</h2>
+            <p class="text-sm text-slate-500">Dikelola oleh Admin, Ketua RT, dan Sekretaris</p>
+          </div>
+          <button onclick="openModal('modal-warga')" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+            + Tambah Warga
+          </button>
+        </div>
+        <input id="search-warga" oninput="renderWarga()" type="text" placeholder="Cari nama, NIK, atau blok rumah..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 border-b">
+              <tr>
+                <th class="px-4 py-3">Nama</th>
+                <th class="px-4 py-3">NIK / KK</th>
+                <th class="px-4 py-3">Alamat / Blok</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">No. HP</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-warga" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CHECKLIST IURAN & PIC COLLECTOR -->
+      <section id="tab-iuran" class="tab-section hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold">Checklist Iuran Kas RT</h2>
+            <p class="text-sm text-slate-500">Pantau status pembayaran per rumah dan PIC Collector yang bertugas menagih</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-medium text-slate-600">Pilih Bulan:</label>
+            <input id="iuran-bulan" type="month" onchange="loadIuranBulan()" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500">Sudah Bayar</p>
+            <p id="iu-sudah" class="text-2xl font-bold text-emerald-600 mt-1">0 Rumah</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500">Belum Bayar</p>
+            <p id="iu-belum" class="text-2xl font-bold text-rose-600 mt-1">0 Rumah</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500">Total Terkumpul Bulan Ini</p>
+            <p id="iu-total" class="text-2xl font-bold text-blue-700 mt-1">Rp 0</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3">
+          <input id="search-iuran" oninput="renderIuran()" type="text" placeholder="Cari nama warga, blok rumah, atau nama PIC Collector..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <select id="filter-iuran" onchange="renderIuran()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="Semua">Semua Status</option>
+            <option value="Sudah">Sudah Bayar</option>
+            <option value="Belum">Belum Bayar</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 border-b">
+              <tr>
+                <th class="px-4 py-3 w-12 text-center">Ceklis</th>
+                <th class="px-4 py-3">Blok / Rumah & Nama Warga</th>
+                <th class="px-4 py-3">Status Bayar</th>
+                <th class="px-4 py-3">PIC Collector (Penagih)</th>
+                <th class="px-4 py-3 text-right">Nominal</th>
+                <th id="col-iuran-aksi" class="hidden px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-iuran" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- KEUANGAN -->
+      <section id="tab-keuangan" class="tab-section hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold">Keuangan & Kas RT 06</h2>
+            <p class="text-sm text-slate-500">Laporan pemasukan dan pengeluaran kas RT 06 / RW 022</p>
+          </div>
+          <button id="btn-add-keuangan" onclick="openModal('modal-keuangan')" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+            + Catat Transaksi
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Pemasukan</p><p id="keu-masuk" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p></div>
+          <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Pengeluaran</p><p id="keu-keluar" class="text-xl font-bold text-rose-600 mt-1">Rp 0</p></div>
+          <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Saldo Akhir</p><p id="keu-saldo" class="text-xl font-bold text-blue-700 mt-1">Rp 0</p></div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 border-b">
+              <tr>
+                <th class="px-4 py-3">Tanggal</th>
+                <th class="px-4 py-3">Keterangan</th>
+                <th class="px-4 py-3">Kategori</th>
+                <th class="px-4 py-3 text-right">Nominal</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-keuangan" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SURAT PENGANTAR -->
+      <section id="tab-surat" class="tab-section hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold">Surat Pengantar</h2>
+            <p class="text-sm text-slate-500">Ajukan dan cetak surat pengantar RT 06 / RW 022</p>
+          </div>
+          <button onclick="openModal('modal-surat')" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+            + Ajukan Surat
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 border-b">
+              <tr>
+                <th class="px-4 py-3">No. Surat / Tgl</th>
+                <th class="px-4 py-3">Pemohon</th>
+                <th class="px-4 py-3">Jenis & Keperluan</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-surat" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PENGUMUMAN & ADUAN -->
+      <section id="tab-pengumuman" class="tab-section hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <h2 class="text-xl font-bold">📢 Papan Pengumuman</h2>
+              <button id="btn-add-pengumuman" onclick="openModal('modal-pengumuman')" class="hidden bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium">+ Tambah</button>
+            </div>
+            <div id="list-pengumuman" class="space-y-3"></div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <h2 class="text-xl font-bold">🛠️ Aduan Warga</h2>
+              <button onclick="openModal('modal-aduan')" class="bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium">+ Kirim Aduan</button>
+            </div>
+            <div id="list-aduan" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KELOLA AKSES USER (KHUSUS ADMIN / KETUA RT) -->
+      <section id="tab-users" class="tab-section hidden space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold">Kelola Hak Akses User</h2>
+          <p class="text-sm text-slate-500">Atur peran pengurus RT (Ketua RT, Bendahara, Sekretaris) agar bisa mengelola keuangan, pengumuman, dan data warga</p>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 space-y-1">
+          <p><b>Panduan Hak Akses Role:</b></p>
+          <ul class="list-disc pl-5 space-y-0.5">
+            <li><b>Admin / Ketua RT:</b> Akses penuh ke semua menu termasuk mengubah hak akses user lain.</li>
+            <li><b>Bendahara:</b> Bisa tambah/edit <i>Keuangan Kas RT</i>, <i>Checklist Iuran & PIC</i>, serta <i>Pengumuman & Aduan</i>.</li>
+            <li><b>Sekretaris:</b> Bisa kelola <i>Data Warga</i>, setujui/cetak <i>Surat Pengantar</i>, <i>Checklist Iuran</i>, serta <i>Pengumuman & Aduan</i>.</li>
+            <li><b>Warga:</b> Hanya membaca transparansi kas, checklist iuran, pengumuman, mengajukan surat sendiri, dan kirim aduan.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 border-b">
+              <tr>
+                <th class="px-4 py-3">Nama User</th>
+                <th class="px-4 py-3">No. HP / Email Login</th>
+                <th class="px-4 py-3">Role Saat Ini</th>
+                <th class="px-4 py-3">Ubah Role</th>
+              </tr>
+            </thead>
+            <tbody id="table-users" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH WARGA -->
+  <div id="modal-warga" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold">Tambah Data Warga</h3>
+      <form onsubmit="saveWarga(event)" class="space-y-3 text-sm">
+        <input id="w-nama" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Nama Lengkap *" />
+        <input id="w-nik" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="NIK *" />
+        <input id="w-kk" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="No. KK *" />
+        <input id="w-alamat" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Blok / No. Rumah *" />
+        <select id="w-status" class="w-full border rounded-lg px-3 py-2 bg-white">
+          <option value="Tetap">Warga Tetap</option>
+          <option value="Kontrak">Kontrak / Kos</option>
+        </select>
+        <input id="w-hp" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="No. HP / WhatsApp" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-warga')" class="px-4 py-2 rounded-lg border">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL UPDATE IURAN & PIC COLLECTOR -->
+  <div id="modal-iuran" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
+      <div>
+        <h3 class="text-lg font-bold">Update Pembayaran Iuran</h3>
+        <p id="iu-modal-info" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+      <form onsubmit="saveIuran(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="iu-warga-id" />
+        <input type="hidden" id="iu-prev-status" />
+        <div>
+          <label class="block text-slate-600 mb-1">Status Pembayaran *</label>
+          <select id="iu-status" class="w-full border rounded-lg px-3 py-2 bg-white">
+            <option value="Sudah">✅ Sudah Bayar</option>
+            <option value="Belum">⏳ Belum Bayar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-600 mb-1">Nama PIC Collector (Penagih ke Rumah) *</label>
+          <input id="iu-pic" required list="pic-suggestions" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Contoh: Pak Budi / Koordinator Blok A" />
+          <datalist id="pic-suggestions"></datalist>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 mb-1">Nominal (Rp) *</label>
+            <input id="iu-nominal" required type="number" min="1000" step="1000" class="w-full border rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">Tanggal Bayar</label>
+            <input id="iu-tanggal" type="date" class="w-full border rounded-lg px-3 py-2" />
+          </div>
+        </div>
+        <label id="iu-sync-wrap" class="flex items-center gap-2 text-xs text-slate-700 bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg cursor-pointer">
+          <input id="iu-sync-kas" type="checkbox" checked class="rounded text-emerald-700" />
+          <span>Otomatis catat sebagai <b>Pemasukan Kas RT</b> jika status diubah menjadi Sudah Bayar</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-iuran')" class="px-4 py-2 rounded-lg border">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 text-white font-medium">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KEUANGAN -->
+  <div id="modal-keuangan" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold">Catat Transaksi Kas</h3>
+      <form onsubmit="saveTransaksi(event)" class="space-y-3 text-sm">
+        <input id="k-tanggal" required type="date" class="w-full border rounded-lg px-3 py-2" />
+        <select id="k-jenis" class="w-full border rounded-lg px-3 py-2 bg-white">
+          <option value="Pemasukan">Pemasukan (+)</option>
+          <option value="Pengeluaran">Pengeluaran (-)</option>
+        </select>
+        <select id="k-kategori" class="w-full border rounded-lg px-3 py-2 bg-white">
+          <option value="Iuran Warga">Iuran Warga</option>
+          <option value="Sumbangan / Kas">Sumbangan / Kas RT</option>
+          <option value="Operasional Keamanan">Operasional Keamanan</option>
+          <option value="Kebersihan">Kebersihan & Lingkungan</option>
+          <option value="Kegiatan Warga">Sosial & Kegiatan</option>
+        </select>
+        <input id="k-ket" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Keterangan transaksi *" />
+        <input id="k-nominal" required type="number" min="500" class="w-full border rounded-lg px-3 py-2" placeholder="Nominal (Rp) *" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-keuangan')" class="px-4 py-2 rounded-lg border">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL SURAT -->
+  <div id="modal-surat" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold">Ajukan Surat Pengantar</h3>
+      <form onsubmit="saveSurat(event)" class="space-y-3 text-sm">
+        <input id="s-nama" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Nama Lengkap Pemohon *" />
+        <input id="s-nik" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="NIK *" />
+        <input id="s-kk" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="No. KK *" />
+        <input id="s-alamat" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Blok / No. Rumah *" />
+        <select id="s-jenis" class="w-full border rounded-lg px-3 py-2 bg-white">
+          <option value="Surat Pengantar KTP / KK">Surat Pengantar KTP / KK</option>
+          <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+          <option value="Surat Keterangan Tidak Mampu">Surat Keterangan Tidak Mampu</option>
+          <option value="Surat Izin Keramaian">Surat Izin Keramaian</option>
+        </select>
+        <textarea id="s-keperluan" required rows="2" class="w-full border rounded-lg px-3 py-2" placeholder="Keperluan detail *"></textarea>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-surat')" class="px-4 py-2 rounded-lg border">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 text-white">Kirim Pengajuan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PENGUMUMAN & ADUAN -->
+  <div id="modal-pengumuman" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold">Terbitkan Pengumuman</h3>
+      <form onsubmit="savePengumuman(event)" class="space-y-3 text-sm">
+        <input id="p-judul" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Judul pengumuman *" />
+        <textarea id="p-isi" required rows="3" class="w-full border rounded-lg px-3 py-2" placeholder="Isi pengumuman *"></textarea>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-pengumuman')" class="px-4 py-2 rounded-lg border">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 text-white">Terbitkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-aduan" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold">Kirim Laporan / Aduan</h3>
+      <form onsubmit="saveAduan(event)" class="space-y-3 text-sm">
+        <input id="a-pelapor" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Nama & Blok Rumah *" />
+        <textarea id="a-isi" required rows="3" class="w-full border rounded-lg px-3 py-2" placeholder="Detail keluhan / laporan *"></textarea>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-aduan')" class="px-4 py-2 rounded-lg border">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amber-600 text-white">Kirim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CETAK SURAT RESMI -->
+  <div id="modal-print" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-xl max-w-2xl w-full p-6 space-y-4">
+      <div id="print-area" class="p-6 border bg-white text-slate-900 font-serif">
+        <div class="text-center border-b-2 border-black pb-3 mb-5">
+          <h2 class="text-base font-bold uppercase">Rukun Tetangga 06 / Rukun Warga 022</h2>
+          <p class="text-sm font-semibold uppercase">Perum Bukit Randu Asri</p>
+          <p class="text-xs">Kelurahan Cibadak, Kabupaten Sukabumi 43351</p>
+        </div>
+        <div class="text-center mb-6">
+          <h3 id="pr-judul" class="text-base font-bold underline uppercase">SURAT PENGANTAR</h3>
+          <p id="pr-nomor" class="text-xs mt-1"></p>
+        </div>
+        <p class="text-sm mb-4">
+          Yang bertanda tangan di bawah ini Ketua RT 06 / RW 022 Perum Bukit Randu Asri, Kelurahan Cibadak, Kabupaten Sukabumi, dengan ini menerangkan bahwa:
+        </p>
+        <table class="text-sm mb-5 w-full">
+          <tr><td class="w-36 py-1">Nama</td><td id="pr-nama" class="font-semibold"></td></tr>
+          <tr><td class="py-1">NIK</td><td id="pr-nik"></td></tr>
+          <tr><td class="py-1">No. KK</td><td id="pr-kk"></td></tr>
+          <tr><td class="py-1">Alamat</td><td id="pr-alamat"></td></tr>
+          <tr><td class="py-1">Keperluan</td><td id="pr-keperluan"></td></tr>
+        </table>
+        <p class="text-sm mb-10">Demikian surat pengantar ini dibuat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya.</p>
+        <div class="flex justify-end text-sm text-center">
+          <div>
+            <p id="pr-tanggal"></p>
+            <p class="mb-14">Ketua RT 06 / RW 022</p>
+            <p class="font-bold underline">( Ketua RT 06 )</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 no-print">
+        <button onclick="closeModal('modal-print')" class="px-4 py-2 rounded-lg border text-sm">Tutup</button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm">🖨️ Cetak / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // GANTI 2 BARIS INI DENGAN MILIK SUPABASE ANDA
+    // ========================================================
+    const SUPABASE_URL = https://ecshzvhbtkrdewgshrtr.supabase.co;
+    const SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVjc2h6dmhidGtyZGV3Z3NocnRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNjMxNzMsImV4cCI6MjExMjkzOTE3M30.1Si6EB7kHdkB6GCWN0EcsoaRAsw1aTWx_2Umo_YbVD4;
+    // ========================================================
+
+    const isConfigured = !SUPABASE_URL.includes('MASUKKAN_') && !SUPABASE_ANON_KEY.includes('MASUKKAN_');
+    if (!isConfigured) document.getElementById('config-warning').classList.remove('hidden');
+
+    const db = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    let authMode = 'login';
+    let currentUser = null;
+    let currentProfile = { nama: 'Pengguna', role: 'warga' };
+    let data = { warga: [], wargaPublik: [], iuran: [], keuangan: [], surat: [], pengumuman: [], aduan: [], users: [] };
+
+    const bulanSekarang = new Date().toISOString().slice(0, 7);
+    document.getElementById('iuran-bulan').value = bulanSekarang;
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const rp = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
+
+    // Helper Hak Akses per Role
+    const isAdmin = () => ['admin', 'ketua_rt'].includes(currentProfile.role);
+    const canManageKeuangan = () => ['admin', 'ketua_rt', 'bendahara'].includes(currentProfile.role);
+    const canManageWargaSurat = () => ['admin', 'ketua_rt', 'sekretaris'].includes(currentProfile.role);
+    const canManageIuran = () => ['admin', 'ketua_rt', 'bendahara', 'sekretaris'].includes(currentProfile.role);
+    const canManagePengumuman = () => ['admin', 'ketua_rt', 'bendahara', 'sekretaris'].includes(currentProfile.role);
+
+    const ROLE_LABELS = {
+      admin: 'Admin',
+      ketua_rt: 'Ketua RT',
+      bendahara: 'Bendahara',
+      sekretaris: 'Sekretaris',
+      warga: 'Warga'
+    };
+
+    function normalizePhone(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      else if (digits.startsWith('8')) digits = '62' + digits;
+      return digits;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isLogin = mode === 'login';
+      document.getElementById('login-fields').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-fields').classList.toggle('hidden', isLogin);
+      document.getElementById('login-identifier').required = isLogin;
+      document.getElementById('reg-nama').required = !isLogin;
+      document.getElementById('auth-submit-btn').textContent = isLogin ? 'Masuk ke Aplikasi' : 'Daftar Sekarang';
+      document.getElementById('btn-mode-login').className = isLogin ? 'flex-1 py-2 border-b-2 border-emerald-700 text-emerald-700' : 'flex-1 py-2 text-slate-500';
+      document.getElementById('btn-mode-register').className = !isLogin ? 'flex-1 py-2 border-b-2 border-emerald-700 text-emerald-700' : 'flex-1 py-2 text-slate-500';
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      if (!db) return alert('Isi SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu!');
+      const errBox = document.getElementById('auth-error');
+      errBox.classList.add('hidden');
+      const password = document.getElementById('auth-password').value;
+
+      let res;
+      if (authMode === 'login') {
+        const identifier = document.getElementById('login-identifier').value.trim();
+        let loginEmail = identifier;
+
+        if (!identifier.includes('@')) {
+          const phone = normalizePhone(identifier);
+          if (phone.length < 9) {
+            errBox.textContent = 'Format Email atau No. HP tidak valid.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          const { data: resolvedEmail } = await db.rpc('get_login_email', { p_phone: phone });
+          loginEmail = resolvedEmail || `${phone}@sirt06.id`;
+        }
+
+        res = await db.auth.signInWithPassword({ email: loginEmail, password });
+      } else {
+        const nama = document.getElementById('reg-nama').value.trim();
+        const phone = normalizePhone(document.getElementById('reg-hp').value);
+        const emailRaw = document.getElementById('reg-email').value.trim();
+
+        if (!phone && !emailRaw) {
+          errBox.textContent = 'Harap isi minimal No. HP atau Alamat Email.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (phone && phone.length < 9) {
+          errBox.textContent = 'Nomor HP terlalu pendek.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const authEmail = emailRaw || `${phone}@sirt06.id`;
+        res = await db.auth.signUp({
+          email: authEmail,
+          password,
+          options: { data: { nama, no_hp: phone } }
+        });
+      }
+
+      if (res.error) {
+        errBox.textContent = res.error.message;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (authMode === 'register' && !res.data.session) {
+        alert('Pendaftaran berhasil! Silakan masuk menggunakan Email/No. HP Anda.');
+        setAuthMode('login');
+      }
+    }
+
+    async function handleLogout() {
+      await db.auth.signOut();
+    }
+
+    async function initSession(session) {
+      if (!session) {
+        currentUser = null;
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('app-screen').classList.add('hidden');
+        return;
+      }
+
+      currentUser = session.user;
+      const { data: prof } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
+      currentProfile = prof || { nama: currentUser.email, role: 'warga' };
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+
+      const roleLabel = ROLE_LABELS[currentProfile.role] || 'Warga';
+      document.getElementById('user-info-name').textContent = currentProfile.nama;
+      document.getElementById('user-info-role').textContent = roleLabel;
+      document.getElementById('mobile-role-badge').textContent = `${currentProfile.nama} (${roleLabel})`;
+
+      // Atur visibilitas menu & tombol sesuai Role
+      document.getElementById('nav-warga').classList.toggle('hidden', !canManageWargaSurat());
+      document.getElementById('card-stat-warga').classList.toggle('hidden', !canManageWargaSurat());
+      document.getElementById('nav-users').classList.toggle('hidden', !isAdmin());
+      document.getElementById('btn-add-keuangan').classList.toggle('hidden', !canManageKeuangan());
+      document.getElementById('btn-add-pengumuman').classList.toggle('hidden', !canManagePengumuman());
+      document.getElementById('col-iuran-aksi').classList.toggle('hidden', !canManageIuran());
+
+      await loadAllData();
+    }
+
+    async function loadAllData() {
+      const selectedBulan = document.getElementById('iuran-bulan').value || bulanSekarang;
+
+      const [keu, sur, peng, adu, wp, iu] = await Promise.all([
+        db.from('keuangan').select('*').order('tanggal', { ascending: false }),
+        db.from('surat').select('*').order('created_at', { ascending: false }),
+        db.from('pengumuman').select('*').order('created_at', { ascending: false }),
+        db.from('aduan').select('*').order('created_at', { ascending: false }),
+        db.rpc('get_warga_publik'),
+        db.from('iuran').select('*').eq('bulan', selectedBulan)
+      ]);
+
+      data.keuangan = keu.data || [];
+      data.surat = sur.data || [];
+      data.pengumuman = peng.data || [];
+      data.aduan = adu.data || [];
+      data.wargaPublik = wp.data || [];
+      data.iuran = iu.data || [];
+
+      if (canManageWargaSurat()) {
+        const w = await db.from('warga').select('*').order('alamat', { ascending: true });
+        data.warga = w.data || [];
+      }
+
+      if (isAdmin()) {
+        const u = await db.from('profiles').select('*').order('created_at', { ascending: true });
+        data.users = u.data || [];
+      }
+
+      renderAll();
+    }
+
+    async function loadIuranBulan() {
+      const selectedBulan = document.getElementById('iuran-bulan').value || bulanSekarang;
+      const { data: iu } = await db.from('iuran').select('*').eq('bulan', selectedBulan);
+      data.iuran = iu || [];
+      renderIuran();
+    }
+
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('hidden'); }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('bg-emerald-700', 'font-medium');
+        if (b.dataset.tab === tab) b.classList.add('bg-emerald-700', 'font-medium');
+      });
+      if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+    }
+
+    function openModal(id) {
+      if (id === 'modal-keuangan') document.getElementById('k-tanggal').value = new Date().toISOString().split('T')[0];
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // KELOLA ROLE USER
+    async function changeUserRole(userId, newRole) {
+      if (userId === currentUser.id && !['admin', 'ketua_rt'].includes(newRole)) {
+        if (!confirm('Peringatan: Mengubah role akun Anda sendiri menjadi non-admin akan membuat Anda kehilangan akses Kelola User. Lanjutkan?')) {
+          renderUsers();
+          return;
+        }
+      }
+      const { error } = await db.from('profiles').update({ role: newRole }).eq('id', userId);
+      if (error) return alert('Gagal mengubah role: ' + error.message);
+      if (userId === currentUser.id) {
+        location.reload();
+      } else {
+        loadAllData();
+      }
+    }
+
+    function renderUsers() {
+      const tbody = document.getElementById('table-users');
+      if (!data.users.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Belum ada data user.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.users.map(u => {
+        const displayEmail = (u.email && !u.email.endsWith('@sirt06.id')) ? u.email : '-';
+        const displayHp = u.no_hp ? ('0' + u.no_hp.replace(/^62/, '')) : '-';
+        const badgeColor = u.role === 'warga' ? 'bg-slate-100 text-slate-700' : 'bg-emerald-100 text-emerald-700';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-medium">
+              ${esc(u.nama)}
+              ${u.id === currentUser.id ? '<span class="text-[10px] text-emerald-700 font-semibold">(Anda)</span>' : ''}
+            </td>
+            <td class="px-4 py-3 text-xs">
+              <div>HP: <b>${esc(displayHp)}</b></div>
+              <div class="text-slate-400">Email: ${esc(displayEmail)}</div>
+            </td>
+            <td class="px-4 py-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeColor}">
+                ${esc(ROLE_LABELS[u.role] || u.role)}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <select onchange="changeUserRole('${u.id}', this.value)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-medium">
+                <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+                <option value="ketua_rt" ${u.role==='ketua_rt'?'selected':''}>Ketua RT</option>
+                <option value="bendahara" ${u.role==='bendahara'?'selected':''}>Bendahara</option>
+                <option value="sekretaris" ${u.role==='sekretaris'?'selected':''}>Sekretaris</option>
+                <option value="warga" ${u.role==='warga'?'selected':''}>Warga</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // CRUD WARGA
+    async function saveWarga(e) {
+      e.preventDefault();
+      const { error } = await db.from('warga').insert([{
+        nama: document.getElementById('w-nama').value.trim(),
+        nik: document.getElementById('w-nik').value.trim(),
+        kk: document.getElementById('w-kk').value.trim(),
+        alamat: document.getElementById('w-alamat').value.trim(),
+        status: document.getElementById('w-status').value,
+        hp: document.getElementById('w-hp').value.trim() || '-'
+      }]);
+      if (error) return alert(error.message);
+      e.target.reset(); closeModal('modal-warga'); loadAllData();
+    }
+
+    async function deleteWarga(id) {
+      if (!confirm('Hapus data warga ini?')) return;
+      const { error } = await db.from('warga').delete().eq('id', id);
+      if (error) return alert(error.message);
+      loadAllData();
+    }
+
+    // CRUD CHECKLIST IURAN & PIC COLLECTOR
+    function openIuranModal(wargaId) {
+      if (!canManageIuran()) return;
+      const w = data.wargaPublik.find(x => x.id === wargaId);
+      const rec = data.iuran.find(x => x.warga_id === wargaId);
+      const bulan = document.getElementById('iuran-bulan').value;
+
+      document.getElementById('iu-warga-id').value = wargaId;
+      document.getElementById('iu-modal-info').textContent = `${w.nama} (${w.alamat}) — Bulan ${bulan}`;
+      document.getElementById('iu-prev-status').value = rec ? rec.status : 'Belum';
+      document.getElementById('iu-status').value = rec ? rec.status : 'Sudah';
+      document.getElementById('iu-pic').value = rec && rec.pic_collector !== '-' ? rec.pic_collector : '';
+      document.getElementById('iu-nominal').value = rec ? rec.nominal : 50000;
+      document.getElementById('iu-tanggal').value = (rec && rec.tanggal_bayar) ? rec.tanggal_bayar : new Date().toISOString().split('T')[0];
+
+      const pics = [...new Set(data.iuran.map(i => i.pic_collector).filter(p => p && p !== '-'))];
+      document.getElementById('pic-suggestions').innerHTML = pics.map(p => `<option value="${esc(p)}">`).join('');
+
+      openModal('modal-iuran');
+    }
+
+    async function saveIuran(e) {
+      e.preventDefault();
+      const wargaId = Number(document.getElementById('iu-warga-id').value);
+      const prevStatus = document.getElementById('iu-prev-status').value;
+      const status = document.getElementById('iu-status').value;
+      const pic = document.getElementById('iu-pic').value.trim() || '-';
+      const nominal = Number(document.getElementById('iu-nominal').value);
+      const tanggalBayar = status === 'Sudah' ? (document.getElementById('iu-tanggal').value || new Date().toISOString().split('T')[0]) : null;
+      const bulan = document.getElementById('iuran-bulan').value;
+      const syncKas = document.getElementById('iu-sync-kas').checked;
+
+      const { error } = await db.from('iuran').upsert([{
+        warga_id: wargaId,
+        bulan,
+        nominal,
+        status,
+        pic_collector: pic,
+        tanggal_bayar: tanggalBayar
+      }], { onConflict: 'warga_id,bulan' });
+
+      if (error) return alert(error.message);
+
+      if (syncKas && prevStatus !== 'Sudah' && status === 'Sudah') {
+        const w = data.wargaPublik.find(x => x.id === wargaId);
+        await db.from('keuangan').insert([{
+          tanggal: tanggalBayar,
+          jenis: 'Pemasukan',
+          kategori: 'Iuran Warga',
+          keterangan: `Iuran ${bulan} - ${w.nama} (${w.alamat}) [PIC: ${pic}]`,
+          nominal
+        }]);
+      }
+
+      closeModal('modal-iuran');
+      loadAllData();
+    }
+
+    // CRUD KEUANGAN
+    async function saveTransaksi(e) {
+      e.preventDefault();
+      const { error } = await db.from('keuangan').insert([{
+        tanggal: document.getElementById('k-tanggal').value,
+        jenis: document.getElementById('k-jenis').value,
+        kategori: document.getElementById('k-kategori').value,
+        keterangan: document.getElementById('k-ket').value.trim(),
+        nominal: Number(document.getElementById('k-nominal').value)
+      }]);
+      if (error) return alert(error.message);
+      e.target.reset(); closeModal('modal-keuangan'); loadAllData();
+    }
+
+    async function deleteTransaksi(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      const { error } = await db.from('keuangan').delete().eq('id', id);
+      if (error) return alert(error.message);
+      loadAllData();
+    }
+
+    // CRUD SURAT
+    async function saveSurat(e) {
+      e.preventDefault();
+      const nomor = String(Date.now()).slice(-4) + '/RT06-RW022/' + new Date().getFullYear();
+      const { error } = await db.from('surat').insert([{
+        nomor,
+        nama_warga: document.getElementById('s-nama').value.trim(),
+        nik: document.getElementById('s-nik').value.trim(),
+        kk: document.getElementById('s-kk').value.trim(),
+        alamat: document.getElementById('s-alamat').value.trim(),
+        jenis: document.getElementById('s-jenis').value,
+        keperluan: document.getElementById('s-keperluan').value.trim(),
+        status: 'Menunggu'
+      }]);
+      if (error) return alert(error.message);
+      e.target.reset(); closeModal('modal-surat'); loadAllData();
+    }
+
+    async function approveSurat(id) {
+      const { error } = await db.from('surat').update({ status: 'Disetujui' }).eq('id', id);
+      if (error) return alert(error.message);
+      loadAllData();
+    }
+
+    function printSurat(id) {
+      const s = data.surat.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('pr-judul').textContent = s.jenis;
+      document.getElementById('pr-nomor').textContent = 'Nomor: ' + s.nomor;
+      document.getElementById('pr-nama').textContent = ': ' + s.nama_warga;
+      document.getElementById('pr-nik').textContent = ': ' + s.nik;
+      document.getElementById('pr-kk').textContent = ': ' + s.kk;
+      document.getElementById('pr-alamat').textContent = ': ' + s.alamat + ', Perum Bukit Randu Asri RT 06/RW 022, Kel. Cibadak, Kab. Sukabumi 43351';
+      document.getElementById('pr-keperluan').textContent = ': ' + s.keperluan;
+      document.getElementById('pr-tanggal').textContent = 'Sukabumi, ' + s.tanggal;
+      openModal('modal-print');
+    }
+
+    // CRUD PENGUMUMAN & ADUAN
+    async function savePengumuman(e) {
+      e.preventDefault();
+      const { error } = await db.from('pengumuman').insert([{
+        judul: document.getElementById('p-judul').value.trim(),
+        isi: document.getElementById('p-isi').value.trim()
+      }]);
+      if (error) return alert(error.message);
+      e.target.reset(); closeModal('modal-pengumuman'); loadAllData();
+    }
+
+    async function deletePengumuman(id) {
+      const { error } = await db.from('pengumuman').delete().eq('id', id);
+      if (error) return alert(error.message);
+      loadAllData();
+    }
+
+    async function saveAduan(e) {
+      e.preventDefault();
+      const { error } = await db.from('aduan').insert([{
+        pelapor: document.getElementById('a-pelapor').value.trim(),
+        isi: document.getElementById('a-isi').value.trim()
+      }]);
+      if (error) return alert(error.message);
+      e.target.reset(); closeModal('modal-aduan'); loadAllData();
+    }
+
+    async function toggleAduanStatus(id, current) {
+      const next = current === 'Diproses' ? 'Selesai' : 'Diproses';
+      const { error } = await db.from('aduan').update({ status: next }).eq('id', id);
+      if (error) return alert(error.message);
+      loadAllData();
+    }
+
+    // RENDER FUNCTIONS
+    function renderWarga() {
+      const q = document.getElementById('search-warga').value.toLowerCase();
+      const list = data.warga.filter(w => w.nama.toLowerCase().includes(q) || w.nik.includes(q) || w.alamat.toLowerCase().includes(q));
+      document.getElementById('table-warga').innerHTML = list.length ? list.map(w => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-medium">${esc(w.nama)}</td>
+          <td class="px-4 py-3 text-xs"><div>${esc(w.nik)}</div><div class="text-slate-400">KK: ${esc(w.kk)}</div></td>
+          <td class="px-4 py-3">${esc(w.alamat)}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs ${w.status==='Tetap'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(w.status)}</span></td>
+          <td class="px-4 py-3">${esc(w.hp)}</td>
+          <td class="px-4 py-3 text-right"><button onclick="deleteWarga(${w.id})" class="text-rose-600 text-xs hover:underline">Hapus</button></td>
+        </tr>`).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data warga.</td></tr>`;
+    }
+
+    function renderIuran() {
+      const q = document.getElementById('search-iuran').value.toLowerCase();
+      const filterStatus = document.getElementById('filter-iuran').value;
+
+      const combined = data.wargaPublik.map(w => {
+        const rec = data.iuran.find(x => x.warga_id === w.id);
+        return {
+          wargaId: w.id,
+          nama: w.nama,
+          alamat: w.alamat,
+          statusBayar: rec ? rec.status : 'Belum',
+          pic: rec ? rec.pic_collector : '-',
+          nominal: rec ? Number(rec.nominal) : 50000,
+          tanggalBayar: rec && rec.tanggal_bayar ? rec.tanggal_bayar : null
+        };
+      });
+
+      const sudahCount = combined.filter(x => x.statusBayar === 'Sudah').length;
+      const belumCount = combined.length - sudahCount;
+      const totalTerkumpul = combined.filter(x => x.statusBayar === 'Sudah').reduce((s, x) => s + x.nominal, 0);
+
+      document.getElementById('iu-sudah').textContent = `${sudahCount} Rumah`;
+      document.getElementById('iu-belum').textContent = `${belumCount} Rumah`;
+      document.getElementById('iu-total').textContent = rp(totalTerkumpul);
+      document.getElementById('stat-iuran-lunas').textContent = `${sudahCount}/${combined.length}`;
+
+      const filtered = combined.filter(item => {
+        const matchQ = item.nama.toLowerCase().includes(q) || item.alamat.toLowerCase().includes(q) || item.pic.toLowerCase().includes(q);
+        const matchS = filterStatus === 'Semua' || item.statusBayar === filterStatus;
+        return matchQ && matchS;
+      });
+
+      const tbody = document.getElementById('table-iuran');
+      if (data.wargaPublik.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data warga. Pengurus perlu menambahkan warga di menu Data Warga terlebih dahulu.</td></tr>`;
+        return;
+      }
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Data tidak ditemukan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const isPaid = item.statusBayar === 'Sudah';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-center">
+              ${canManageIuran()
+                ? `<input type="checkbox" ${isPaid ? 'checked' : ''} onclick="event.preventDefault(); openIuranModal(${item.wargaId})" class="w-4 h-4 accent-emerald-700 cursor-pointer" title="Klik untuk update pembayaran & PIC" />`
+                : `<span class="text-base">${isPaid ? '✅' : '⬜'}</span>`
+              }
+            </td>
+            <td class="px-4 py-3">
+              <div class="font-semibold text-slate-800">${esc(item.alamat)}</div>
+              <div class="text-xs text-slate-500">${esc(item.nama)}</div>
+            </td>
+            <td class="px-4 py-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${isPaid ? 'Sudah Bayar' : 'Belum Bayar'}
+              </span>
+              ${item.tanggalBayar ? `<div class="text-[11px] text-slate-400 mt-0.5">Tgl: ${esc(item.tanggalBayar)}</div>` : ''}
+            </td>
+            <td class="px-4 py-3"><span class="text-slate-700 font-medium">${esc(item.pic)}</span></td>
+            <td class="px-4 py-3 text-right font-medium text-slate-700">${rp(item.nominal)}</td>
+            ${canManageIuran() ? `
+              <td class="px-4 py-3 text-right">
+                <button onclick="openIuranModal(${item.wargaId})" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded font-medium">
+                  ${isPaid ? 'Edit' : 'Bayar / PIC'}
+                </button>
+              </td>` : ''
+            }
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      const masuk = data.keuangan.filter(t => t.jenis === 'Pemasukan').reduce((s, t) => s + Number(t.nominal), 0);
+      const keluar = data.keuangan.filter(t => t.jenis === 'Pengeluaran').reduce((s, t) => s + Number(t.nominal), 0);
+      const saldo = masuk - keluar;
+
+      document.getElementById('stat-warga').textContent = data.warga.length;
+      document.getElementById('stat-kk').textContent = `${new Set(data.warga.map(w => w.kk)).size} KK`;
+      document.getElementById('stat-saldo').textContent = rp(saldo);
+      document.getElementById('stat-surat').textContent = data.surat.filter(s => s.status === 'Menunggu').length;
+      document.getElementById('stat-aduan-mini').textContent = `${data.aduan.filter(a => a.status !== 'Selesai').length} aduan diproses`;
+
+      document.getElementById('keu-masuk').textContent = rp(masuk);
+      document.getElementById('keu-keluar').textContent = rp(keluar);
+      document.getElementById('keu-saldo').textContent = rp(saldo);
+
+      document.getElementById('dash-pengumuman').innerHTML = data.pengumuman.slice(0, 3).map(p => `
+        <div class="border-l-4 border-emerald-600 pl-3 py-1">
+          <p class="font-medium">${esc(p.judul)}</p>
+          <p class="text-xs text-slate-500">${esc(p.tanggal)} — ${esc(p.isi)}</p>
+        </div>`).join('') || '<p class="text-slate-400">Belum ada pengumuman.</p>';
+
+      document.getElementById('dash-transaksi').innerHTML = data.keuangan.slice(0, 4).map(t => `
+        <div class="flex justify-between py-1.5 border-b last:border-0">
+          <div><p class="font-medium">${esc(t.keterangan)}</p><p class="text-xs text-slate-400">${esc(t.tanggal)}</p></div>
+          <span class="font-semibold ${t.jenis==='Pemasukan'?'text-emerald-600':'text-rose-600'}">${t.jenis==='Pemasukan'?'+':'-'} ${rp(t.nominal)}</span>
+        </div>`).join('') || '<p class="text-slate-400">Belum ada transaksi.</p>';
+
+      if (canManageWargaSurat()) renderWarga();
+      if (isAdmin()) renderUsers();
+      renderIuran();
+
+      document.getElementById('table-keuangan').innerHTML = data.keuangan.length ? data.keuangan.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 text-slate-600">${esc(t.tanggal)}</td>
+          <td class="px-4 py-3 font-medium">${esc(t.keterangan)}</td>
+          <td class="px-4 py-3 text-xs text-slate-500">${esc(t.kategori)}</td>
+          <td class="px-4 py-3 text-right font-semibold ${t.jenis==='Pemasukan'?'text-emerald-600':'text-rose-600'}">${t.jenis==='Pemasukan'?'+':'-'} ${rp(t.nominal)}</td>
+          <td class="px-4 py-3 text-right">${canManageKeuangan() ? `<button onclick="deleteTransaksi(${t.id})" class="text-rose-600 text-xs hover:underline">Hapus</button>` : '-'}</td>
+        </tr>`).join('') : `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada transaksi.</td></tr>`;
+
+      document.getElementById('table-surat').innerHTML = data.surat.length ? data.surat.map(s => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 text-xs"><div class="font-semibold">${esc(s.nomor)}</div><div class="text-slate-400">${esc(s.tanggal)}</div></td>
+          <td class="px-4 py-3 font-medium">${esc(s.nama_warga)}</td>
+          <td class="px-4 py-3"><div>${esc(s.jenis)}</div><div class="text-xs text-slate-500">${esc(s.keperluan)}</div></td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs ${s.status==='Disetujui'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(s.status)}</span></td>
+          <td class="px-4 py-3 text-right space-x-2">
+            ${canManageWargaSurat() && s.status==='Menunggu' ? `<button onclick="approveSurat(${s.id})" class="text-emerald-700 text-xs font-medium hover:underline">Setujui</button>` : ''}
+            ${s.status==='Disetujui' || canManageWargaSurat() ? `<button onclick="printSurat(${s.id})" class="text-blue-700 text-xs font-medium hover:underline">Cetak</button>` : '<span class="text-xs text-slate-400">Menunggu</span>'}
+          </td>
+        </tr>`).join('') : `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada pengajuan surat.</td></tr>`;
+
+      document.getElementById('list-pengumuman').innerHTML = data.pengumuman.length ? data.pengumuman.map(p => `
+        <div class="bg-white p-4 rounded-xl border shadow-sm">
+          <div class="flex justify-between">
+            <h4 class="font-bold">${esc(p.judul)}</h4>
+            ${canManagePengumuman() ? `<button onclick="deletePengumuman(${p.id})" class="text-xs text-rose-500">Hapus</button>` : ''}
+          </div>
+          <p class="text-xs text-slate-400">${esc(p.tanggal)}</p>
+          <p class="text-sm text-slate-600 mt-2">${esc(p.isi)}</p>
+        </div>`).join('') : '<p class="text-sm text-slate-400">Belum ada pengumuman.</p>';
+
+      document.getElementById('list-aduan').innerHTML = data.aduan.length ? data.aduan.map(a => `
+        <div class="bg-white p-4 rounded-xl border shadow-sm">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-semibold">${esc(a.pelapor)}</span>
+            ${canManagePengumuman()
+              ? `<button onclick="toggleAduanStatus(${a.id}, '${esc(a.status)}')" class="px-2 py-0.5 rounded-full text-xs ${a.status==='Selesai'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(a.status)} (Ubah)</button>`
+              : `<span class="px-2 py-0.5 rounded-full text-xs ${a.status==='Selesai'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(a.status)}</span>`
+            }
+          </div>
+          <p class="text-xs text-slate-400">${esc(a.tanggal)}</p>
+          <p class="text-sm text-slate-600 mt-2">${esc(a.isi)}</p>
+        </div>`).join('') : '<p class="text-sm text-slate-400">Belum ada aduan.</p>';
+    }
+
+    if (db) {
+      db.auth.getSession().then(({ data: { session } }) => initSession(session));
+      db.auth.onAuthStateChange((_event, session) => initSession(session));
+    }
+  </script>
+</body>
+</html>
