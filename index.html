@@ -1206,6 +1206,40 @@
       db.auth.getSession().then(({ data: { session } }) => initSession(session));
       db.auth.onAuthStateChange((_event, session) => initSession(session));
     }
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+
+      const pad = n => String(n).padStart(2, '0');
+      const digitalEl = document.getElementById('clock-digital');
+      if (digitalEl) digitalEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+      const dateEl = document.getElementById('clock-date');
+      if (dateEl) {
+        dateEl.textContent = new Intl.DateTimeFormat('id-ID', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        }).format(now);
+      }
+
+      const monthYearEl = document.getElementById('clock-month-year');
+      if (monthYearEl) {
+        const bulanTahun = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(now);
+        monthYearEl.textContent = `Periode Aktif: ${bulanTahun}`;
+      }
+
+      const hourHand = document.getElementById('clock-hour');
+      const minHand = document.getElementById('clock-min');
+      const secHand = document.getElementById('clock-sec');
+      if (hourHand && minHand && secHand) {
+        hourHand.setAttribute('transform', `rotate(${((h % 12) + m / 60) * 30} 28 28)`);
+        minHand.setAttribute('transform', `rotate(${(m + s / 60) * 6} 28 28)`);
+        secHand.setAttribute('transform', `rotate(${s * 6} 28 28)`);
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
   </script>
 </body>
 </html>
