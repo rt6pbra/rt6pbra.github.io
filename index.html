@@ -639,7 +639,7 @@
             return;
           }
           const { data: resolvedEmail } = await db.rpc('get_login_email', { p_phone: phone });
-          loginEmail = resolvedEmail || `${phone}@sirt06.id`;
+          loginEmail = resolvedEmail || `rt06.${phone}@gmail.com`;
         }
 
         res = await db.auth.signInWithPassword({ email: loginEmail, password });
@@ -659,7 +659,7 @@
           return;
         }
 
-        const authEmail = emailRaw || `${phone}@sirt06.id`;
+        const authEmail = emailRaw || `rt06.${phone}@gmail.com`;
         res = await db.auth.signUp({
           email: authEmail,
           password,
@@ -796,7 +796,7 @@
       }
 
       tbody.innerHTML = data.users.map(u => {
-        const displayEmail = (u.email && !u.email.endsWith('@sirt06.id')) ? u.email : '-';
+        const displayEmail = (u.email && !/^rt06\.\d+@gmail\.com$/.test(u.email)) ? u.email : '-';
         const displayHp = u.no_hp ? ('0' + u.no_hp.replace(/^62/, '')) : '-';
         const badgeColor = u.role === 'warga' ? 'bg-slate-100 text-slate-700' : 'bg-emerald-100 text-emerald-700';
 
