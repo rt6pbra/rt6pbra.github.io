@@ -901,7 +901,7 @@
       document.getElementById('iu-prev-status').value = rec ? rec.status : 'Belum';
       document.getElementById('iu-status').value = rec ? rec.status : 'Sudah';
       document.getElementById('iu-pic').value = rec && rec.pic_collector !== '-' ? rec.pic_collector : '';
-      document.getElementById('iu-nominal').value = rec ? rec.nominal : 50000;
+      document.getElementById('iu-nominal').value = rec ? rec.nominal : 30000;
       document.getElementById('iu-tanggal').value = (rec && rec.tanggal_bayar) ? rec.tanggal_bayar : new Date().toISOString().split('T')[0];
 
       const pics = [...new Set(data.iuran.map(i => i.pic_collector).filter(p => p && p !== '-'))];
