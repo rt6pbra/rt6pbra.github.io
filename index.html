@@ -250,9 +250,12 @@
               <label class="text-xs font-medium text-slate-600">Lihat Bulan:</label>
               <input id="iuran-bulan" type="month" onchange="loadIuranBulan()" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium" />
             </div>
+            <button onclick="exportIuranCSV()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium">
+              📥 Export Iuran (CSV)
+            </button>
           </div>
         </div>
-
+        
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white p-4 rounded-xl border border-slate-200">
             <p class="text-xs text-slate-500">Sudah Bayar (Bulan Ini)</p>
@@ -272,6 +275,17 @@
           </div>
         </div>
 
+        <!-- REKAP SETORAN PER PIC COLLECTOR -->
+     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+       <div class="flex flex-wrap items-center justify-between gap-2">
+         <div>
+           <h3 class="text-sm font-bold text-slate-800">🧾 Rekap Setoran per PIC Collector</h3>
+           <p class="text-[11px] text-slate-500">Total uang iuran berstatus Sudah Bayar pada bulan terpilih (klik nama PIC untuk filter)</p>
+         </div>
+         <button onclick="filterByPic('')" class="text-xs text-emerald-700 hover:underline font-medium">Tampilkan Semua</button>
+       </div>
+       <div id="pic-rekap-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+     </div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3">
           <input id="search-iuran" oninput="renderIuran()" type="text" placeholder="Cari nama warga, blok rumah, atau nama PIC Collector..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           <select id="filter-iuran" onchange="renderIuran()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
@@ -305,9 +319,14 @@
             <h2 class="text-2xl font-bold">Keuangan & Kas RT 06</h2>
             <p class="text-sm text-slate-500">Laporan pemasukan dan pengeluaran kas RT 06 / RW 022</p>
           </div>
-          <button id="btn-add-keuangan" onclick="openModal('modal-keuangan')" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
-            + Catat Transaksi
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportKeuanganCSV()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+              📥 Export Kas (CSV)
+            </button>
+            <button id="btn-add-keuangan" onclick="openModal('modal-keuangan')" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+              + Catat Transaksi
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1297,6 +1316,122 @@
           </tr>
         `;
       }).join('');
+      renderPicRekap(combined);
+    }
+
+    function filterByPic(picName) {
+      document.getElementById('search-iuran').value = picName === 'Tanpa PIC' ? '' : picName;
+      renderIuran();
+    }
+
+    function renderPicRekap(combined) {
+      const box = document.getElementById('pic-rekap-list');
+      if (!box) return;
+      const paid = combined.filter(x => x.statusBayar === 'Sudah');
+      if (paid.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-400 col-span-full">Belum ada pembayaran di bulan ini.</p>`;
+        return;
+      }
+
+      const map = {};
+      paid.forEach(item => {
+        const key = (item.pic && item.pic !== '-') ? item.pic : 'Tanpa PIC';
+        if (!map[key]) map[key] = { pic: key, count: 0, total: 0, bloks: [] };
+        map[key].count++;
+        map[key].total += item.nominal;
+        const blokLabel = typeof formatBlokNo === 'function' ? formatBlokNo(item.alamat) : item.alamat;
+        map[key].bloks.push(blokLabel);
+      });
+
+      const list = Object.values(map).sort((a, b) => b.total - a.total);
+      box.innerHTML = list.map(g => `
+        <button type="button" data-pic="${esc(g.pic)}" onclick="filterByPic(this.dataset.pic)"
+          class="text-left p-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-800 text-sm">👤 ${esc(g.pic)}</span>
+            <span class="font-bold text-emerald-700 text-sm">${rp(g.total)}</span>
+          </div>
+          <div class="text-xs text-slate-500 mt-1">${g.count} Rumah • ${esc(g.bloks.join(', '))}</div>
+        </button>
+      `).join('');
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportIuranCSV() {
+      const selectedBulan = document.getElementById('iuran-bulan').value || bulanSekarang;
+      const startInput = document.getElementById('iuran-mulai').value || selectedBulan;
+      const mulaiBulan = startInput <= selectedBulan ? startInput : selectedBulan;
+      const rangeBulan = getMonthRange(mulaiBulan, selectedBulan);
+
+      const rows = [[
+        'Blok / No', 'Nama Warga', 'Status Bayar (' + selectedBulan + ')',
+        'Tanggal Bayar', 'PIC Collector', 'Iuran per Bulan (Rp)',
+        'Jml Bulan Tunggakan', 'Total Tunggakan (Rp)', 'Rincian Bulan Tunggakan'
+      ]];
+
+      data.wargaPublik.forEach(w => {
+        const rec = data.allIuran.find(x => x.warga_id === w.id && x.bulan === selectedBulan);
+        const unpaid = rangeBulan.filter(m => {
+          const r = data.allIuran.find(x => x.warga_id === w.id && x.bulan === m);
+          return !r || r.status !== 'Sudah';
+        });
+        const totalTunggakan = unpaid.reduce((s, m) => {
+          const r = data.allIuran.find(x => x.warga_id === w.id && x.bulan === m);
+          return s + (r ? Number(r.nominal) : 30000);
+        }, 0);
+
+        const blok = typeof formatBlokNo === 'function' ? formatBlokNo(w.alamat) : w.alamat;
+        rows.push([
+          blok,
+          w.nama,
+          rec ? rec.status : 'Belum',
+          (rec && rec.tanggal_bayar) ? rec.tanggal_bayar : '-',
+          (rec && rec.pic_collector) ? rec.pic_collector : '-',
+          rec ? Number(rec.nominal) : 30000,
+          unpaid.length,
+          totalTunggakan,
+          unpaid.map(formatBulanIndo).join('; ') || 'Lunas'
+        ]);
+      });
+
+      downloadCSV(`Checklist-Iuran-RT06-${selectedBulan}.csv`, rows);
+    }
+
+    function exportKeuanganCSV() {
+      const rows = [['Tanggal', 'Keterangan', 'Kategori', 'Jenis', 'Pemasukan (Rp)', 'Pengeluaran (Rp)']];
+      let masuk = 0, keluar = 0;
+
+      data.keuangan.forEach(t => {
+        const nom = Number(t.nominal) || 0;
+        if (t.jenis === 'Pemasukan') masuk += nom;
+        else keluar += nom;
+        rows.push([
+          t.tanggal,
+          t.keterangan,
+          t.kategori,
+          t.jenis,
+          t.jenis === 'Pemasukan' ? nom : 0,
+          t.jenis === 'Pengeluaran' ? nom : 0
+        ]);
+      });
+
+      rows.push([]);
+      rows.push(['', 'TOTAL PEMASUKAN', '', '', masuk, '']);
+      rows.push(['', 'TOTAL PENGELUARAN', '', '', '', keluar]);
+      rows.push(['', 'SALDO AKHIR KAS RT', '', '', masuk - keluar, '']);
+
+      const tgl = new Date().toISOString().split('T')[0];
+      downloadCSV(`Laporan-Kas-RT06-${tgl}.csv`, rows);
     }
 
     function renderAll() {
