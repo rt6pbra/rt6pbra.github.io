@@ -217,7 +217,17 @@
             + Tambah Warga
           </button>
         </div>
-        <input id="search-warga" oninput="renderWarga()" type="text" placeholder="Cari nama, NIK, atau blok rumah..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="search-warga" oninput="renderWarga()" type="text" placeholder="Cari nama, NIK, atau blok rumah..." class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <select id="filter-nikah" onchange="renderWarga()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option value="Semua">Semua Status Kawin</option>
+            <option value="Janda/Duda">📌 Janda / Duda (Data Yatim)</option>
+            <option value="Menikah">Menikah</option>
+            <option value="Lajang">Lajang</option>
+            <option value="Duda">Duda</option>
+            <option value="Janda">Janda</option>
+          </select>
+        </div>
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-slate-600 border-b">
@@ -459,7 +469,15 @@
             <option value="Kontrak">Kontrak / Kos</option>
           </select>
         </div>
-        <input id="w-hp" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="No. HP / WhatsApp" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="w-nikah" class="w-full border rounded-lg px-3 py-2 bg-white">
+            <option value="Menikah">Status: Menikah</option>
+            <option value="Lajang">Status: Lajang</option>
+            <option value="Duda">Status: Duda</option>
+            <option value="Janda">Status: Janda</option>
+          </select>
+          <input id="w-hp" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="No. HP / WhatsApp" />
+        </div>
 
         <div class="border-t pt-3 space-y-2">
           <div class="flex items-center justify-between">
@@ -1098,6 +1116,7 @@
         kk: document.getElementById('w-kk').value.trim(),
         alamat: formatBlokNo(document.getElementById('w-alamat').value),
         status: document.getElementById('w-status').value,
+        status_perkawinan: document.getElementById('w-nikah').value,
         hp: document.getElementById('w-hp').value.trim() || '-',
         anggota_keluarga: anggota
       }]);
@@ -1125,7 +1144,10 @@
       const w = data.warga.find(x => x.id === activeAnggotaWargaId);
       if (!w) return;
       const list = Array.isArray(w.anggota_keluarga) ? w.anggota_keluarga : [];
-      document.getElementById('ang-header-info').textContent = `${w.nama} (${formatBlokNo(w.alamat)}) — No. KK: ${w.kk}`;
+      const sp = w.status_perkawinan || 'Menikah';
+   const jmlAnak = list.filter(a => a.status === 'Anak').length;
+   const infoYatim = (sp === 'Janda' || sp === 'Duda') ? ` • 📌 ${sp} (${jmlAnak} Anak)` : ` • Status: ${sp}`;
+   document.getElementById('ang-header-info').textContent = `${w.nama} (${formatBlokNo(w.alamat)}) — KK: ${w.kk}${infoYatim}`;
       document.getElementById('ang-count-badge').textContent = `${list.length} Orang`;
 
       const tbody = document.getElementById('ang-table-body');
@@ -1528,18 +1550,47 @@
       loadAllData();
     }
 
-    // RENDER FUNCTIONS
+    async function updateStatusPerkawinan(wargaId, newVal) {
+      const { error } = await db.from('warga').update({ status_perkawinan: newVal }).eq('id', wargaId);
+      if (error) return alert(error.message);
+      const w = data.warga.find(x => x.id === wargaId);
+      if (w) w.status_perkawinan = newVal;
+    }
+
     function renderWarga() {
       const q = document.getElementById('search-warga').value.toLowerCase();
-      const list = data.warga.filter(w => w.nama.toLowerCase().includes(q) || w.nik.includes(q) || w.alamat.toLowerCase().includes(q));
+      const fNikah = document.getElementById('filter-nikah').value;
+      const list = data.warga.filter(w => {
+        const matchQ = w.nama.toLowerCase().includes(q) || w.nik.includes(q) || w.alamat.toLowerCase().includes(q);
+        const sp = w.status_perkawinan || 'Menikah';
+        const matchN = fNikah === 'Semua'
+          || (fNikah === 'Janda/Duda' && (sp === 'Janda' || sp === 'Duda'))
+          || sp === fNikah;
+        return matchQ && matchN;
+      });
+
       document.getElementById('table-warga').innerHTML = list.length ? list.map(w => {
         const jmlAnggota = Array.isArray(w.anggota_keluarga) ? w.anggota_keluarga.length : 0;
+        const sp = w.status_perkawinan || 'Menikah';
+        const spColor = (sp === 'Janda' || sp === 'Duda')
+          ? 'border-purple-300 bg-purple-50 text-purple-800'
+          : 'border-slate-200 bg-slate-50 text-slate-600';
         return `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-medium">${esc(w.nama)}</td>
           <td class="px-4 py-3 text-xs"><div>${esc(w.nik)}</div><div class="text-slate-400">KK: ${esc(w.kk)}</div></td>
           <td class="px-4 py-3 font-medium">${esc(formatBlokNo(w.alamat))}</td>
-          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs ${w.status==='Tetap'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(w.status)}</span></td>
+          <td class="px-4 py-3 space-y-1">
+            <div><span class="px-2 py-0.5 rounded-full text-xs ${w.status==='Tetap'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(w.status)}</span></div>
+            <div>
+              <select onchange="updateStatusPerkawinan(${w.id}, this.value)" class="border rounded px-1.5 py-0.5 text-[11px] font-medium ${spColor}">
+                <option value="Menikah" ${sp==='Menikah'?'selected':''}>Menikah</option>
+                <option value="Lajang" ${sp==='Lajang'?'selected':''}>Lajang</option>
+                <option value="Duda" ${sp==='Duda'?'selected':''}>Duda</option>
+                <option value="Janda" ${sp==='Janda'?'selected':''}>Janda</option>
+              </select>
+            </div>
+          </td>
           <td class="px-4 py-3">
             <button type="button" onclick="openAnggotaModal(${w.id})" class="text-blue-700 hover:text-blue-900 underline text-xs font-semibold">
               ${jmlAnggota > 0 ? `${jmlAnggota} Orang` : '0 (Isi Data)'}
@@ -1548,7 +1599,7 @@
           <td class="px-4 py-3">${esc(w.hp)}</td>
           <td class="px-4 py-3 text-right"><button onclick="deleteWarga(${w.id})" class="text-rose-600 text-xs hover:underline">Hapus</button></td>
         </tr>`;
-      }).join('') : `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada data warga.</td></tr>`;
+      }).join('') : `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Data warga tidak ditemukan.</td></tr>`;
     }
 
     function renderIuran() {
