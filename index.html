@@ -101,9 +101,9 @@
         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 bg-emerald-700 font-medium">
           <span>📊</span> Dashboard
         </button>
-        <button id="nav-warga" onclick="switchTab('warga')" data-tab="warga" class="nav-btn hidden w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
-          <span>👥</span> Data Warga
-        </button>
+        <button id="nav-warga" onclick="switchTab('warga')" data-tab="warga" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
+       <span>👥</span> Data Warga
+     </button>
         <button onclick="switchTab('iuran')" data-tab="iuran" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
           <span>✅</span> Checklist Iuran
         </button>
@@ -238,7 +238,7 @@
                 <th class="px-4 py-3">Status</th>
                 <th class="px-4 py-3">Anggota KK</th>
                 <th class="px-4 py-3">No. HP</th>
-                <th class="px-4 py-3 text-right">Aksi</th>
+                <th id="col-warga-aksi" class="hidden px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody id="table-warga" class="divide-y divide-slate-100"></tbody>
@@ -902,7 +902,7 @@
       document.getElementById('user-info-role').textContent = roleLabel;
       document.getElementById('mobile-role-badge').textContent = `${currentProfile.nama} (${roleLabel})`;
 
-      document.getElementById('nav-warga').classList.toggle('hidden', !canManageWargaSurat());
+      document.getElementById('col-warga-aksi').classList.toggle('hidden', !canManageWargaSurat());
       document.getElementById('card-stat-warga').classList.toggle('hidden', !canManageWargaSurat());
       document.getElementById('nav-users').classList.toggle('hidden', !isAdmin());
       document.getElementById('btn-add-keuangan').classList.toggle('hidden', !canManageKeuangan());
@@ -966,9 +966,8 @@
       data.wargaPublik = wp.data || [];
       data.allIuran = iu.data || [];
 
-      if (canManageWargaSurat()) {
-        const w = await db.from('warga').select('*').order('alamat', { ascending: true });
-        data.warga = w.data || [];
+      const w = await db.from('warga').select('*').order('alamat', { ascending: true });
+   data.warga = w.data || [];
       }
 
       if (isAdmin()) {
@@ -1118,7 +1117,8 @@
         status: document.getElementById('w-status').value,
         status_perkawinan: document.getElementById('w-nikah').value,
         hp: document.getElementById('w-hp').value.trim() || '-',
-        anggota_keluarga: anggota
+        anggota_keluarga: anggota,
+     user_id: currentUser.id
       }]);
       if (error) return alert(error.message);
       e.target.reset();
@@ -1158,8 +1158,10 @@
           <td class="px-3 py-2 text-xs">${esc(a.jk)}</td>
           <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700">${esc(a.status)}</span></td>
           <td class="px-3 py-2 text-right">
-            <button type="button" onclick="removeAnggotaDirect(${idx})" class="text-rose-600 hover:underline text-xs">Hapus</button>
-          </td>
+         ${canManageWargaSurat()
+           ? `<button type="button" onclick="removeAnggotaDirect(${idx})" class="text-rose-600 hover:underline text-xs">Hapus</button>`
+           : '<span class="text-xs text-slate-300">-</span>'}
+       </td>
         </tr>
       `).join('') : `<tr><td colspan="5" class="px-3 py-4 text-center text-xs text-slate-400">Belum ada anggota keluarga yang dicatat. Silakan tambahkan di bawah.</td></tr>`;
     }
@@ -1601,9 +1603,9 @@
             </button>
           </td>
           <td class="px-4 py-3">${esc(w.hp)}</td>
-          <td class="px-4 py-3 text-right"><button onclick="deleteWarga(${w.id})" class="text-rose-600 text-xs hover:underline">Hapus</button></td>
+          ${canManageWargaSurat() ? `<td class="px-4 py-3 text-right"><button onclick="deleteWarga(${w.id})" class="text-rose-600 text-xs hover:underline">Hapus</button></td>` : ''}
         </tr>`;
-      }).join('') : `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Data warga tidak ditemukan.</td></tr>`;
+      }).join('') : `<tr><td colspan="${canManageWargaSurat() ? 7 : 6}" class="px-4 py-6 text-center text-slate-400">Data warga tidak ditemukan.</td></tr>`;
     }
 
     function renderIuran() {
@@ -1879,7 +1881,7 @@
           <span class="font-semibold ${t.jenis==='Pemasukan'?'text-emerald-600':'text-rose-600'}">${t.jenis==='Pemasukan'?'+':'-'} ${rp(t.nominal)}</span>
         </div>`).join('') || '<p class="text-slate-400">Belum ada transaksi.</p>';
 
-      if (canManageWargaSurat()) renderWarga();
+      renderWarga();
       if (isAdmin()) renderUsers();
       renderIuran();
 
