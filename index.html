@@ -431,6 +431,7 @@
                 <th class="px-4 py-3">No. HP / Email Login</th>
                 <th class="px-4 py-3">Role Saat Ini</th>
                 <th class="px-4 py-3">Ubah Role</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody id="table-users" class="divide-y divide-slate-100"></tbody>
@@ -930,10 +931,17 @@
       else loadAllData();
     }
 
+    async function deleteUser(userId, nama) {
+      if (!confirm(`Hapus permanen akun "${nama}"?\nUser ini tidak akan bisa login lagi ke aplikasi.`)) return;
+      const { error } = await db.rpc('admin_delete_user', { target_user_id: userId });
+      if (error) return alert('Gagal menghapus user: ' + error.message);
+      loadAllData();
+    }
+
     function renderUsers() {
       const tbody = document.getElementById('table-users');
       if (!data.users.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Belum ada data user.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada data user.</td></tr>`;
         return;
       }
 
@@ -966,6 +974,12 @@
                 <option value="sekretaris" ${u.role==='sekretaris'?'selected':''}>Sekretaris</option>
                 <option value="warga" ${u.role==='warga'?'selected':''}>Warga</option>
               </select>
+            </td>
+            <td class="px-4 py-3 text-right">
+              ${u.id === currentUser.id
+                ? '<span class="text-xs text-slate-400">Aktif</span>'
+                : `<button type="button" data-uid="${u.id}" data-uname="${esc(u.nama)}" onclick="deleteUser(this.dataset.uid, this.dataset.uname)" class="text-rose-600 hover:underline text-xs font-medium">Hapus</button>`
+              }
             </td>
           </tr>
         `;
