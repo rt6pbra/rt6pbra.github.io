@@ -1575,13 +1575,17 @@
         const spColor = (sp === 'Janda' || sp === 'Duda')
           ? 'border-purple-300 bg-purple-50 text-purple-800'
           : 'border-slate-200 bg-slate-50 text-slate-600';
+        const isTetap = String(w.status || '').toLowerCase().includes('tetap');
+        const statusBadge = isTetap
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Warga Tetap</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">Kontrak / Kos</span>`;
         return `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-medium">${esc(w.nama)}</td>
           <td class="px-4 py-3 text-xs"><div>${esc(w.nik)}</div><div class="text-slate-400">KK: ${esc(w.kk)}</div></td>
           <td class="px-4 py-3 font-medium">${esc(formatBlokNo(w.alamat))}</td>
           <td class="px-4 py-3 space-y-1">
-            <div><span class="px-2 py-0.5 rounded-full text-xs ${w.status==='Warga Tetap'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(w.status)}</span></div>
+            <div>${statusBadge}</div>
             <div>
               <select onchange="updateStatusPerkawinan(${w.id}, this.value)" class="border rounded px-1.5 py-0.5 text-[11px] font-medium ${spColor}">
                 <option value="Menikah" ${sp==='Menikah'?'selected':''}>Menikah</option>
