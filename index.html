@@ -993,6 +993,8 @@
       updateIuranPreview();
     }
 
+    let prevPaidStreakMonths = [];
+
     function updateIuranPreview() {
       const status = document.getElementById('iu-status').value;
       const isPaid = status === 'Sudah';
@@ -1008,9 +1010,14 @@
       for (let i = 0; i < jml; i++) listBulan.push(addMonths(startBulan, i));
       const labelBulan = listBulan.map(formatBulanIndo).join(', ');
 
+      const toCancel = prevPaidStreakMonths.filter(m => !listBulan.includes(m));
+      const cancelNote = toCancel.length
+        ? `<br><span class="text-rose-700 font-semibold">⚠️ Koreksi: ${esc(toCancel.map(formatBulanIndo).join(', '))} akan dibatalkan lunasnya.</span>`
+        : '';
+
       document.getElementById('iu-preview').innerHTML =
         `Total dibayar: <b>${rp(perBulan * jml)}</b> (${jml} bulan)<br>` +
-        `<span class="text-[11px]">Otomatis ditandai Lunas untuk: <b>${esc(labelBulan)}</b></span>`;
+        `<span class="text-[11px]">Otomatis ditandai Lunas untuk: <b>${esc(labelBulan)}</b></span>${cancelNote}`;
     }
 
     function openIuranModal(wargaId) {
@@ -1026,11 +1033,33 @@
         return !r || r.status !== 'Sudah';
       });
 
+      const isCurrentlyPaid = rec && rec.status === 'Sudah';
+      const defaultStart = (!isCurrentlyPaid && unpaid.length) ? unpaid[0] : selectedBulan;
+
+      // Deteksi jumlah bulan lunas beruntun mulai dari defaultStart untuk keperluan koreksi
+      prevPaidStreakMonths = [];
+      if (isCurrentlyPaid) {
+        let cur = defaultStart;
+        let guard = 0;
+        while (guard < 24) {
+          const r = data.allIuran.find(x => x.warga_id === wargaId && x.bulan === cur && x.status === 'Sudah');
+          if (!r) break;
+          prevPaidStreakMonths.push(cur);
+          cur = addMonths(cur, 1);
+          guard++;
+        }
+      }
+
+      const defaultJml = isCurrentlyPaid
+        ? Math.max(1, prevPaidStreakMonths.length)
+        : (unpaid.length > 1 ? unpaid.length : 1);
+
+      const blokLabel = typeof formatBlokNo === 'function' ? formatBlokNo(w.alamat) : w.alamat;
       document.getElementById('iu-warga-id').value = wargaId;
-      document.getElementById('iu-modal-info').textContent = `${w.nama} (${w.alamat})`;
+      document.getElementById('iu-modal-info').textContent = `${w.nama} (${blokLabel})`;
       document.getElementById('iu-status').value = rec ? rec.status : 'Sudah';
-      document.getElementById('iu-bulan-mulai').value = (!rec || rec.status !== 'Sudah') && unpaid.length ? unpaid[0] : selectedBulan;
-      document.getElementById('iu-jumlah-bulan').value = (!rec || rec.status !== 'Sudah') && unpaid.length > 1 ? unpaid.length : 1;
+      document.getElementById('iu-bulan-mulai').value = defaultStart;
+      document.getElementById('iu-jumlah-bulan').value = defaultJml;
       document.getElementById('iu-nominal').value = rec ? rec.nominal : 30000;
       document.getElementById('iu-pic').value = rec && rec.pic_collector !== '-' ? rec.pic_collector : '';
       document.getElementById('iu-tanggal').value = (rec && rec.tanggal_bayar) ? rec.tanggal_bayar : new Date().toISOString().split('T')[0];
@@ -1084,6 +1113,13 @@
       const { error } = await db.from('iuran').upsert(rows, { onConflict: 'warga_id,bulan' });
       if (error) return alert(error.message);
 
+      // Hapus bulan lunas kelebihan jika jumlah bulan dikurangi (koreksi)
+      const toCancel = prevPaidStreakMonths.filter(m => !targetMonths.includes(m));
+      if (toCancel.length > 0) {
+        const { error: delErr } = await db.from('iuran').delete().eq('warga_id', wargaId).in('bulan', toCancel);
+        if (delErr) return alert(delErr.message);
+      }
+
       if (syncKas) {
         const newlyPaid = targetMonths.filter(m => {
           const ex = data.allIuran.find(x => x.warga_id === wargaId && x.bulan === m);
@@ -1091,6 +1127,7 @@
         });
         if (newlyPaid.length > 0) {
           const w = data.wargaPublik.find(x => x.id === wargaId);
+          const blokLabel = typeof formatBlokNo === 'function' ? formatBlokNo(w.alamat) : w.alamat;
           const labelBulan = newlyPaid.length === 1
             ? newlyPaid[0]
             : `${newlyPaid[0]} s/d ${newlyPaid[newlyPaid.length - 1]} (${newlyPaid.length} bln)`;
@@ -1098,7 +1135,7 @@
             tanggal: tanggalBayar,
             jenis: 'Pemasukan',
             kategori: 'Iuran Warga',
-            keterangan: `Iuran ${labelBulan} - ${w.nama} (${w.alamat}) [PIC: ${pic}]`,
+            keterangan: `Iuran ${labelBulan} - ${w.nama} (${blokLabel}) [PIC: ${pic}]`,
             nominal: perBulan * newlyPaid.length
           }]);
         }
@@ -1106,43 +1143,6 @@
 
       closeModal('modal-iuran');
       loadAllData();
-    }
-
-    const KATEGORI_KAS = {
-      Pemasukan: [
-        { val: 'Iuran Warga', label: 'Iuran Warga (Bulanan)' },
-        { val: 'Sumbangan / Donasi', label: 'Sumbangan / Donasi Warga' },
-        { val: 'Bantuan RW / Desa / Pemerintah', label: 'Bantuan RW / Desa / Pemerintah' },
-        { val: 'Dana Swadaya / Kegiatan Khusus', label: 'Dana Swadaya / Kegiatan Khusus' },
-        { val: 'Usaha / Kas Lainnya', label: 'Hasil Usaha / Sewa Inventaris RT' },
-        { val: 'Lainnya', label: '✏️ Tulis Sendiri...' }
-      ],
-      Pengeluaran: [
-        { val: 'Operasional Keamanan', label: 'Operasional Keamanan / Ronda' },
-        { val: 'Kebersihan', label: 'Kebersihan & Pengangkutan Sampah' },
-        { val: 'Perbaikan Fasilitas', label: 'Perbaikan Fasilitas & Lampu Jalan' },
-        { val: 'Kegiatan Warga', label: 'Sosial & Kegiatan Warga' },
-        { val: 'Administrasi / ATK', label: 'Administrasi, ATK & Cetak Surat' },
-        { val: 'Lainnya', label: '✏️ Tulis Sendiri...' }
-      ]
-    };
-
-    function updateKategoriByJenis() {
-      const jenis = document.getElementById('k-jenis').value;
-      const list = KATEGORI_KAS[jenis] || KATEGORI_KAS.Pemasukan;
-      document.getElementById('k-kategori-label').textContent =
-        jenis === 'Pemasukan' ? 'Kategori Pemasukan *' : 'Kategori Pengeluaran *';
-      document.getElementById('k-kategori').innerHTML =
-        list.map(item => `<option value="${esc(item.val)}">${esc(item.label)}</option>`).join('');
-      toggleCustomKategori();
-    }
-
-    function toggleCustomKategori() {
-      const val = document.getElementById('k-kategori').value;
-      const customEl = document.getElementById('k-kategori-custom');
-      customEl.classList.toggle('hidden', val !== 'Lainnya');
-      customEl.required = (val === 'Lainnya');
-      if (val !== 'Lainnya') customEl.value = '';
     }
 
     // CRUD KEUANGAN
