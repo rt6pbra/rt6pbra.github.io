@@ -1581,7 +1581,7 @@
           <td class="px-4 py-3 text-xs"><div>${esc(w.nik)}</div><div class="text-slate-400">KK: ${esc(w.kk)}</div></td>
           <td class="px-4 py-3 font-medium">${esc(formatBlokNo(w.alamat))}</td>
           <td class="px-4 py-3 space-y-1">
-            <div><span class="px-2 py-0.5 rounded-full text-xs ${w.status==='Tetap'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(w.status)}</span></div>
+            <div><span class="px-2 py-0.5 rounded-full text-xs ${w.status==='Warga tetap'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(w.status)}</span></div>
             <div>
               <select onchange="updateStatusPerkawinan(${w.id}, this.value)" class="border rounded px-1.5 py-0.5 text-[11px] font-medium ${spColor}">
                 <option value="Menikah" ${sp==='Menikah'?'selected':''}>Menikah</option>
