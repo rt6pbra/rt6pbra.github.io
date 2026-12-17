@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Si-RT Online — RT 06 / RW 022 Perum Bukit Randu Asri</title>
+  <title>Si-RT 06 (Site Informasi) — RT 06 / RW 022 Perum Bukit Randu Asri</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -23,9 +23,9 @@
       <div class="text-center">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 text-2xl mb-2">🏘️</div>
         <h1 class="text-2xl font-bold text-slate-800">Si-RT 06 Online</h1>
-      <p class="text-[11px] uppercase tracking-widest font-semibold text-slate-400">Site Informasi Rukun Tetangga</p>
-      <p class="text-sm font-medium text-emerald-700 mt-1.5">RT 06 / RW 022 Perum Bukit Randu Asri</p>
-      <p class="text-xs text-slate-500">Kelurahan Cibadak, Kabupaten Sukabumi 43351</p>
+        <p class="text-[11px] uppercase tracking-widest font-semibold text-slate-400">Site Informasi Rukun Tetangga</p>
+        <p class="text-sm font-medium text-emerald-700 mt-1.5">RT 06 / RW 022 Perum Bukit Randu Asri</p>
+        <p class="text-xs text-slate-500">Kelurahan Cibadak, Kabupaten Sukabumi 43351</p>
       </div>
 
       <div id="config-warning" class="hidden bg-amber-50 border border-amber-300 text-amber-800 text-xs p-3 rounded-lg">
@@ -88,8 +88,9 @@
 
     <aside id="sidebar" class="hidden md:flex md:flex-col w-full md:w-64 bg-emerald-800 text-white shrink-0">
       <div class="p-5 border-b border-emerald-700">
-        <h1 class="text-lg font-bold tracking-wide">Si-RT 06 / RW 022</h1>
-        <p class="text-[11px] text-emerald-200 leading-snug mt-0.5">Perum Bukit Randu Asri, Kel. Cibadak, Kab. Sukabumi 43351</p>
+        <h1 class="text-lg font-bold tracking-wide leading-tight">Si-RT 06 / RW 022</h1>
+        <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold mt-0.5">Site Informasi RT</p>
+        <p class="text-[11px] text-emerald-100/90 leading-snug mt-1">Perum Bukit Randu Asri, Kel. Cibadak, Kab. Sukabumi 43351</p>
         <div class="mt-3 pt-2 border-t border-emerald-700/70">
           <p id="user-info-name" class="text-xs text-emerald-100 font-medium">Memuat...</p>
           <span id="user-info-role" class="inline-block mt-1 px-2 py-0.5 text-[10px] uppercase tracking-wider rounded bg-emerald-900 text-emerald-200">...</span>
@@ -136,10 +137,9 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h2 class="text-2xl font-bold">Dashboard Ringkasan</h2>
-            <p class="text-sm text-slate-500">RT 06 / RW 022 Perum Bukit Randu Asri — Kel. Cibadak, Kab. Sukabumi 43351</p>
+            <p class="text-sm text-slate-500">Site Informasi RT 06 / RW 022 Perum Bukit Randu Asri — Kel. Cibadak, Kab. Sukabumi 43351</p>
           </div>
 
-          <!-- WIDGET JAM ANALOG, DIGITAL, BULAN & TAHUN BERJALAN -->
           <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-sm flex items-center gap-3.5 self-start lg:self-auto">
             <svg width="52" height="52" viewBox="0 0 56 56" class="shrink-0">
               <circle cx="28" cy="28" r="25" fill="#f8fafc" stroke="#047857" stroke-width="2.5" />
@@ -206,7 +206,7 @@
         </div>
       </section>
 
-      <!-- DATA WARGA (ADMIN / KETUA RT / SEKRETARIS) -->
+      <!-- DATA WARGA -->
       <section id="tab-warga" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -256,7 +256,7 @@
             </button>
           </div>
         </div>
-        
+
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white p-4 rounded-xl border border-slate-200">
             <p class="text-xs text-slate-500">Sudah Bayar (Bulan Ini)</p>
@@ -277,16 +277,17 @@
         </div>
 
         <!-- REKAP SETORAN PER PIC COLLECTOR -->
-     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
-       <div class="flex flex-wrap items-center justify-between gap-2">
-         <div>
-           <h3 class="text-sm font-bold text-slate-800">🧾 Rekap Setoran per PIC Collector</h3>
-           <p class="text-[11px] text-slate-500">Total uang iuran berstatus Sudah Bayar pada bulan terpilih (klik nama PIC untuk filter)</p>
-         </div>
-         <button onclick="filterByPic('')" class="text-xs text-emerald-700 hover:underline font-medium">Tampilkan Semua</button>
-       </div>
-       <div id="pic-rekap-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-     </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">🧾 Rekap Setoran per PIC Collector</h3>
+              <p class="text-[11px] text-slate-500">Total uang iuran berstatus Sudah Bayar pada bulan terpilih (klik nama PIC untuk filter)</p>
+            </div>
+            <button onclick="filterByPic('')" class="text-xs text-emerald-700 hover:underline font-medium">Tampilkan Semua</button>
+          </div>
+          <div id="pic-rekap-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3">
           <input id="search-iuran" oninput="renderIuran()" type="text" placeholder="Cari nama warga, blok rumah, atau nama PIC Collector..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           <select id="filter-iuran" onchange="renderIuran()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
@@ -331,8 +332,12 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Pemasukan</p><p id="keu-masuk" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p></div>
-          <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Pengeluaran</p><p id="keu-keluar" class="text-xl font-bold text-rose-600 mt-1">Rp 0</p></div>
+          <div class="bg-white p-4 rounded-xl border">
+            <p class="text-xs text-slate-500">Total Pemasukan</p>
+            <p id="keu-masuk" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
+            <p id="keu-masuk-detail" class="text-[11px] text-slate-500 mt-1">Iuran: Rp 0 • Selain Iuran: Rp 0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Total Pengeluaran</p><p id="keu-keluar" class="text-xl font-bold text-rose-600 mt-1">Rp 0</p></div>
           <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Saldo Akhir</p><p id="keu-saldo" class="text-xl font-bold text-blue-700 mt-1">Rp 0</p></div>
         </div>
 
@@ -401,7 +406,7 @@
         </div>
       </section>
 
-      <!-- KELOLA AKSES USER (KHUSUS ADMIN / KETUA RT) -->
+      <!-- KELOLA AKSES USER -->
       <section id="tab-users" class="tab-section hidden space-y-5">
         <div>
           <h2 class="text-2xl font-bold">Kelola Hak Akses User</h2>
@@ -443,7 +448,7 @@
         <input id="w-nama" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Nama Lengkap *" />
         <input id="w-nik" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="NIK *" />
         <input id="w-kk" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="No. KK *" />
-        <input id="w-alamat" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Blok / No. Rumah *" />
+        <input id="w-alamat" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Blok / No (misal: A6 → otomatis A / 6) *" />
         <select id="w-status" class="w-full border rounded-lg px-3 py-2 bg-white">
           <option value="Tetap">Warga Tetap</option>
           <option value="Kontrak">Kontrak / Kos</option>
@@ -572,7 +577,7 @@
         <input id="s-nama" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Nama Lengkap Pemohon *" />
         <input id="s-nik" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="NIK *" />
         <input id="s-kk" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="No. KK *" />
-        <input id="s-alamat" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Blok / No. Rumah *" />
+        <input id="s-alamat" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Blok / No (misal: A6) *" />
         <select id="s-jenis" class="w-full border rounded-lg px-3 py-2 bg-white">
           <option value="Surat Pengantar KTP / KK">Surat Pengantar KTP / KK</option>
           <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
@@ -673,12 +678,14 @@
     let currentUser = null;
     let currentProfile = { nama: 'Pengguna', role: 'warga' };
     let data = { warga: [], wargaPublik: [], allIuran: [], keuangan: [], surat: [], pengumuman: [], aduan: [], users: [] };
+    let prevPaidStreakMonths = [];
 
     const bulanSekarang = new Date().toISOString().slice(0, 7);
     document.getElementById('iuran-bulan').value = bulanSekarang;
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const rp = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
+
     function formatBlokNo(raw) {
       let s = String(raw || '').trim().toUpperCase().replace(/\b(BLOK|NO\.?)\b/gi, '').trim();
       const m = s.match(/^([A-Z]+)\s*[\/\- ]*\s*(\d+.*)$/);
@@ -987,13 +994,11 @@
       loadAllData();
     }
 
-    // CRUD CHECKLIST IURAN & PIC COLLECTOR (MULTI-BULAN & TRACK TUNGGAKAN)
+    // CRUD CHECKLIST IURAN & PIC COLLECTOR (MULTI-BULAN, TRACK TUNGGAKAN, KOREKSI)
     function setJumlahBulan(n) {
       document.getElementById('iu-jumlah-bulan').value = n;
       updateIuranPreview();
     }
-
-    let prevPaidStreakMonths = [];
 
     function updateIuranPreview() {
       const status = document.getElementById('iu-status').value;
@@ -1036,7 +1041,6 @@
       const isCurrentlyPaid = rec && rec.status === 'Sudah';
       const defaultStart = (!isCurrentlyPaid && unpaid.length) ? unpaid[0] : selectedBulan;
 
-      // Deteksi jumlah bulan lunas beruntun mulai dari defaultStart untuk keperluan koreksi
       prevPaidStreakMonths = [];
       if (isCurrentlyPaid) {
         let cur = defaultStart;
@@ -1054,9 +1058,8 @@
         ? Math.max(1, prevPaidStreakMonths.length)
         : (unpaid.length > 1 ? unpaid.length : 1);
 
-      const blokLabel = typeof formatBlokNo === 'function' ? formatBlokNo(w.alamat) : w.alamat;
       document.getElementById('iu-warga-id').value = wargaId;
-      document.getElementById('iu-modal-info').textContent = `${w.nama} (${blokLabel})`;
+      document.getElementById('iu-modal-info').textContent = `${w.nama} (${formatBlokNo(w.alamat)})`;
       document.getElementById('iu-status').value = rec ? rec.status : 'Sudah';
       document.getElementById('iu-bulan-mulai').value = defaultStart;
       document.getElementById('iu-jumlah-bulan').value = defaultJml;
@@ -1113,7 +1116,6 @@
       const { error } = await db.from('iuran').upsert(rows, { onConflict: 'warga_id,bulan' });
       if (error) return alert(error.message);
 
-      // Hapus bulan lunas kelebihan jika jumlah bulan dikurangi (koreksi)
       const toCancel = prevPaidStreakMonths.filter(m => !targetMonths.includes(m));
       if (toCancel.length > 0) {
         const { error: delErr } = await db.from('iuran').delete().eq('warga_id', wargaId).in('bulan', toCancel);
@@ -1127,7 +1129,6 @@
         });
         if (newlyPaid.length > 0) {
           const w = data.wargaPublik.find(x => x.id === wargaId);
-          const blokLabel = typeof formatBlokNo === 'function' ? formatBlokNo(w.alamat) : w.alamat;
           const labelBulan = newlyPaid.length === 1
             ? newlyPaid[0]
             : `${newlyPaid[0]} s/d ${newlyPaid[newlyPaid.length - 1]} (${newlyPaid.length} bln)`;
@@ -1135,7 +1136,7 @@
             tanggal: tanggalBayar,
             jenis: 'Pemasukan',
             kategori: 'Iuran Warga',
-            keterangan: `Iuran ${labelBulan} - ${w.nama} (${blokLabel}) [PIC: ${pic}]`,
+            keterangan: `Iuran ${labelBulan} - ${w.nama} (${formatBlokNo(w.alamat)}) [PIC: ${pic}]`,
             nominal: perBulan * newlyPaid.length
           }]);
         }
@@ -1145,7 +1146,46 @@
       loadAllData();
     }
 
-    // CRUD KEUANGAN
+    // KEUANGAN DINAMIS (PEMASUKAN VS PENGELUARAN)
+    const KATEGORI_KAS = {
+      Pemasukan: [
+        { val: 'Iuran Warga', label: 'Iuran Warga (Bulanan)' },
+        { val: 'Sumbangan / Donasi', label: 'Sumbangan / Donasi Warga' },
+        { val: 'Bantuan RW / Desa / Pemerintah', label: 'Bantuan RW / Desa / Pemerintah' },
+        { val: 'Dana Swadaya / Kegiatan Khusus', label: 'Dana Swadaya / Kegiatan Khusus' },
+        { val: 'Usaha / Kas Lainnya', label: 'Hasil Usaha / Sewa Inventaris RT' },
+        { val: 'Lainnya', label: '✏️ Tulis Sendiri...' }
+      ],
+      Pengeluaran: [
+        { val: 'Operasional Keamanan', label: 'Operasional Keamanan / Ronda' },
+        { val: 'Kebersihan', label: 'Kebersihan & Pengangkutan Sampah' },
+        { val: 'Perbaikan Fasilitas', label: 'Perbaikan Fasilitas & Lampu Jalan' },
+        { val: 'Kegiatan Warga', label: 'Sosial & Kegiatan Warga' },
+        { val: 'Administrasi / ATK', label: 'Administrasi, ATK & Cetak Surat' },
+        { val: 'Lainnya', label: '✏️ Tulis Sendiri...' }
+      ]
+    };
+
+    function updateKategoriByJenis() {
+      const jenis = document.getElementById('k-jenis').value;
+      const list = KATEGORI_KAS[jenis] || KATEGORI_KAS.Pemasukan;
+      const labelEl = document.getElementById('k-kategori-label');
+      const selectEl = document.getElementById('k-kategori');
+      if (labelEl) labelEl.textContent = jenis === 'Pemasukan' ? 'Kategori Pemasukan *' : 'Kategori Pengeluaran *';
+      if (selectEl) selectEl.innerHTML = list.map(item => `<option value="${esc(item.val)}">${esc(item.label)}</option>`).join('');
+      toggleCustomKategori();
+    }
+
+    function toggleCustomKategori() {
+      const selectEl = document.getElementById('k-kategori');
+      const customEl = document.getElementById('k-kategori-custom');
+      if (!selectEl || !customEl) return;
+      const isCustom = selectEl.value === 'Lainnya';
+      customEl.classList.toggle('hidden', !isCustom);
+      customEl.required = isCustom;
+      if (!isCustom) customEl.value = '';
+    }
+
     async function saveTransaksi(e) {
       e.preventDefault();
       const katDipilih = document.getElementById('k-kategori').value;
@@ -1182,7 +1222,7 @@
         nama_warga: document.getElementById('s-nama').value.trim(),
         nik: document.getElementById('s-nik').value.trim(),
         kk: document.getElementById('s-kk').value.trim(),
-        alamat: document.getElementById('s-alamat').value.trim(),
+        alamat: formatBlokNo(document.getElementById('s-alamat').value),
         jenis: document.getElementById('s-jenis').value,
         keperluan: document.getElementById('s-keperluan').value.trim(),
         status: 'Menunggu'
@@ -1205,7 +1245,7 @@
       document.getElementById('pr-nama').textContent = ': ' + s.nama_warga;
       document.getElementById('pr-nik').textContent = ': ' + s.nik;
       document.getElementById('pr-kk').textContent = ': ' + s.kk;
-      document.getElementById('pr-alamat').textContent = ': ' + s.alamat + ', Perum Bukit Randu Asri RT 06/RW 022, Kel. Cibadak, Kab. Sukabumi 43351';
+      document.getElementById('pr-alamat').textContent = ': ' + formatBlokNo(s.alamat) + ', Perum Bukit Randu Asri RT 06/RW 022, Kel. Cibadak, Kab. Sukabumi 43351';
       document.getElementById('pr-keperluan').textContent = ': ' + s.keperluan;
       document.getElementById('pr-tanggal').textContent = 'Sukabumi, ' + s.tanggal;
       openModal('modal-print');
@@ -1316,7 +1356,8 @@
       document.getElementById('stat-iuran-lunas').textContent = `${sudahCount}/${combined.length}`;
 
       const filtered = combined.filter(item => {
-        const matchQ = item.nama.toLowerCase().includes(q) || item.alamat.toLowerCase().includes(q) || item.pic.toLowerCase().includes(q);
+        const blokFmt = formatBlokNo(item.alamat).toLowerCase();
+        const matchQ = item.nama.toLowerCase().includes(q) || item.alamat.toLowerCase().includes(q) || blokFmt.includes(q) || item.pic.toLowerCase().includes(q);
         const matchS = filterStatus === 'Semua'
           || (filterStatus === 'Sudah' && item.statusBayar === 'Sudah')
           || (filterStatus === 'Belum' && (item.statusBayar === 'Belum' || item.unpaidMonths.length > 0));
@@ -1326,10 +1367,12 @@
       const tbody = document.getElementById('table-iuran');
       if (data.wargaPublik.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data warga.</td></tr>`;
+        renderPicRekap(combined);
         return;
       }
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Data tidak ditemukan.</td></tr>`;
+        renderPicRekap(combined);
         return;
       }
 
@@ -1400,8 +1443,7 @@
         if (!map[key]) map[key] = { pic: key, count: 0, total: 0, bloks: [] };
         map[key].count++;
         map[key].total += item.nominal;
-        const blokLabel = typeof formatBlokNo === 'function' ? formatBlokNo(item.alamat) : item.alamat;
-        map[key].bloks.push(blokLabel);
+        map[key].bloks.push(formatBlokNo(item.alamat));
       });
 
       const list = Object.values(map).sort((a, b) => b.total - a.total);
@@ -1451,9 +1493,8 @@
           return s + (r ? Number(r.nominal) : 30000);
         }, 0);
 
-        const blok = typeof formatBlokNo === 'function' ? formatBlokNo(w.alamat) : w.alamat;
         rows.push([
-          blok,
+          formatBlokNo(w.alamat),
           w.nama,
           rec ? rec.status : 'Belum',
           (rec && rec.tanggal_bayar) ? rec.tanggal_bayar : '-',
@@ -1470,12 +1511,16 @@
 
     function exportKeuanganCSV() {
       const rows = [['Tanggal', 'Keterangan', 'Kategori', 'Jenis', 'Pemasukan (Rp)', 'Pengeluaran (Rp)']];
-      let masuk = 0, keluar = 0;
+      let masuk = 0, masukIuran = 0, keluar = 0;
 
       data.keuangan.forEach(t => {
         const nom = Number(t.nominal) || 0;
-        if (t.jenis === 'Pemasukan') masuk += nom;
-        else keluar += nom;
+        if (t.jenis === 'Pemasukan') {
+          masuk += nom;
+          if (t.kategori === 'Iuran Warga') masukIuran += nom;
+        } else {
+          keluar += nom;
+        }
         rows.push([
           t.tanggal,
           t.keterangan,
@@ -1487,6 +1532,8 @@
       });
 
       rows.push([]);
+      rows.push(['', 'PEMASUKAN DARI IURAN WARGA', '', '', masukIuran, '']);
+      rows.push(['', 'PEMASUKAN SELAIN IURAN', '', '', masuk - masukIuran, '']);
       rows.push(['', 'TOTAL PEMASUKAN', '', '', masuk, '']);
       rows.push(['', 'TOTAL PENGELUARAN', '', '', '', keluar]);
       rows.push(['', 'SALDO AKHIR KAS RT', '', '', masuk - keluar, '']);
@@ -1497,6 +1544,8 @@
 
     function renderAll() {
       const masuk = data.keuangan.filter(t => t.jenis === 'Pemasukan').reduce((s, t) => s + Number(t.nominal), 0);
+      const masukIuran = data.keuangan.filter(t => t.jenis === 'Pemasukan' && t.kategori === 'Iuran Warga').reduce((s, t) => s + Number(t.nominal), 0);
+      const masukLain = masuk - masukIuran;
       const keluar = data.keuangan.filter(t => t.jenis === 'Pengeluaran').reduce((s, t) => s + Number(t.nominal), 0);
       const saldo = masuk - keluar;
 
@@ -1507,6 +1556,7 @@
       document.getElementById('stat-aduan-mini').textContent = `${data.aduan.filter(a => a.status !== 'Selesai').length} aduan diproses`;
 
       document.getElementById('keu-masuk').textContent = rp(masuk);
+      document.getElementById('keu-masuk-detail').textContent = `Iuran: ${rp(masukIuran)} • Selain Iuran: ${rp(masukLain)}`;
       document.getElementById('keu-keluar').textContent = rp(keluar);
       document.getElementById('keu-saldo').textContent = rp(saldo);
 
