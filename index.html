@@ -76,6 +76,28 @@
     </div>
   </div>
 
+  <!-- HALAMAN MENUNGGU PERSETUJUAN ADMIN / KETUA RT -->
+  <div id="pending-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-lg border border-amber-200 max-w-md w-full p-6 space-y-4 text-center">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-amber-100 text-amber-700 text-3xl">⏳</div>
+      <h2 class="text-xl font-bold text-slate-800">Menunggu Persetujuan Ketua RT</h2>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Akun Anda sudah terdaftar atas nama <b id="pending-name">-</b> (<span id="pending-contact">-</span>).
+      </p>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 text-left leading-relaxed">
+        Demi keamanan data warga <b>RT 06 / RW 022 Perum Bukit Randu Asri</b>, setiap pendaftar baru akan diverifikasi terlebih dahulu oleh <b>Admin / Ketua RT</b> sebelum bisa masuk ke aplikasi.
+      </div>
+      <div class="flex flex-col gap-2 pt-2">
+        <button onclick="checkApprovalStatus()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-2.5 rounded-lg text-sm font-medium">
+          🔄 Cek Status Persetujuan
+        </button>
+        <button onclick="handleLogout()" class="w-full border border-slate-300 hover:bg-slate-50 text-slate-700 py-2 rounded-lg text-sm">
+          🚪 Keluar Akun
+        </button>
+      </div>
+    </div>
+  </div>
+  
   <!-- HALAMAN UTAMA APLIKASI -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col md:flex-row">
     <header class="md:hidden bg-emerald-700 text-white px-4 py-3 flex items-center justify-between shadow">
@@ -116,9 +138,10 @@
         <button onclick="switchTab('pengumuman')" data-tab="pengumuman" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
           <span>📢</span> <span id="nav-info-label">Info & Aduan</span>
         </button>
-        <button id="nav-users" onclick="switchTab('users')" data-tab="users" class="nav-btn hidden w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
-          <span>🛡️</span> Kelola Akses User
-        </button>
+        <button id="nav-users" onclick="switchTab('users')" data-tab="users" class="nav-btn hidden w-full text-left px-4 py-2.5 rounded-lg flex items-center justify-between hover:bg-emerald-700/70">
+       <span class="flex items-center gap-3"><span>🛡️</span> Kelola Akses User</span>
+       <span id="badge-pending-users" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900">0</span>
+     </button>
       </nav>
 
       <div class="p-4 border-t border-emerald-700 space-y-2">
@@ -159,6 +182,14 @@
             </div>
           </div>
         </div>
+        <div id="dash-pending-alert" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+       <div class="text-sm text-amber-900">
+         🔔 Ada <b id="dash-pending-count">0</b> pendaftar akun baru yang menunggu verifikasi & persetujuan Anda.
+       </div>
+       <button onclick="switchTab('users')" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">
+         Periksa & Setujui
+       </button>
+     </div>
 
         <!-- BANNER GAMBAR JPG (Muncul otomatis jika ada file banner.jpg di GitHub) -->
         <div id="dash-banner-wrap" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -438,12 +469,12 @@
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-slate-600 border-b">
               <tr>
-                <th class="px-4 py-3">Nama User</th>
-                <th class="px-4 py-3">No. HP / Email Login</th>
-                <th class="px-4 py-3">Role Saat Ini</th>
-                <th class="px-4 py-3">Ubah Role</th>
-                <th class="px-4 py-3 text-right">Aksi</th>
-              </tr>
+             <th class="px-4 py-3">Nama User</th>
+             <th class="px-4 py-3">No. HP / Email Login</th>
+             <th class="px-4 py-3">Status & Role</th>
+             <th class="px-4 py-3">Ubah Role</th>
+             <th class="px-4 py-3 text-right">Verifikasi & Aksi</th>
+           </tr>
             </thead>
             <tbody id="table-users" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -882,19 +913,37 @@
       await db.auth.signOut();
     }
 
+    async function checkApprovalStatus() {
+      const { data: { session } } = await db.auth.getSession();
+      await initSession(session);
+    }
+
     async function initSession(session) {
       if (!session) {
         currentUser = null;
         document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('pending-screen').classList.add('hidden');
         document.getElementById('app-screen').classList.add('hidden');
         return;
       }
 
       currentUser = session.user;
       const { data: prof } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
-      currentProfile = prof || { nama: currentUser.email, role: 'warga' };
+      currentProfile = prof || { nama: currentUser.email, role: 'warga', is_approved: false };
+
+      // Tahan di layar tunggu jika akun belum disetujui Admin / Ketua RT
+      if (!currentProfile.is_approved && !['admin', 'ketua_rt'].includes(currentProfile.role)) {
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app-screen').classList.add('hidden');
+        document.getElementById('pending-screen').classList.remove('hidden');
+        document.getElementById('pending-name').textContent = currentProfile.nama;
+        const hpDisp = currentProfile.no_hp ? ('0' + currentProfile.no_hp.replace(/^62/, '')) : currentUser.email;
+        document.getElementById('pending-contact').textContent = hpDisp;
+        return;
+      }
 
       document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('pending-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
 
       const roleLabel = ROLE_LABELS[currentProfile.role] || 'Warga';
@@ -1027,21 +1076,52 @@
       loadAllData();
     }
 
+    async function approveUser(userId, statusBool) {
+      const { error } = await db.from('profiles').update({ is_approved: statusBool }).eq('id', userId);
+      if (error) return alert('Gagal mengubah status: ' + error.message);
+      loadAllData();
+    }
+
+    async function deleteUser(userId, nama) {
+      if (!confirm(`Hapus permanen akun "${nama}"?\nGunakan ini jika nomor palsu atau akun ganda.`)) return;
+      const { error } = await db.rpc('admin_delete_user', { target_user_id: userId });
+      if (error) return alert('Gagal menghapus user: ' + error.message);
+      loadAllData();
+    }
+
     function renderUsers() {
+      const pendingUsers = data.users.filter(u => !u.is_approved);
+      const badgeEl = document.getElementById('badge-pending-users');
+      const dashAlert = document.getElementById('dash-pending-alert');
+      if (badgeEl) {
+        badgeEl.textContent = pendingUsers.length;
+        badgeEl.classList.toggle('hidden', pendingUsers.length === 0);
+      }
+      if (dashAlert) {
+        document.getElementById('dash-pending-count').textContent = pendingUsers.length;
+        dashAlert.classList.toggle('hidden', pendingUsers.length === 0 || !isAdmin());
+      }
+
       const tbody = document.getElementById('table-users');
       if (!data.users.length) {
         tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada data user.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = data.users.map(u => {
+      // Urutkan yang Menunggu Persetujuan paling atas
+      const sorted = [...data.users].sort((a, b) => Number(a.is_approved) - Number(b.is_approved));
+
+      tbody.innerHTML = sorted.map(u => {
         const isSynth = u.email && (u.email.endsWith('@sirt06.id') || /^rt06\.\d+@gmail\.com$/.test(u.email));
         const displayEmail = (u.email && !isSynth) ? u.email : '-';
         const displayHp = u.no_hp ? ('0' + u.no_hp.replace(/^62/, '')) : '-';
-        const badgeColor = u.role === 'warga' ? 'bg-slate-100 text-slate-700' : 'bg-emerald-100 text-emerald-700';
+        const waLink = u.no_hp
+          ? `https://wa.me/${u.no_hp}?text=${encodeURIComponent(`Halo Bapak/Ibu ${u.nama}, kami Pengurus RT 06 / RW 022 Perum Bukit Randu Asri ingin mengonfirmasi pendaftaran akun Si-RT Anda.`)}`
+          : '';
+        const roleColor = u.role === 'warga' ? 'bg-slate-100 text-slate-700' : 'bg-emerald-100 text-emerald-700';
 
         return `
-          <tr class="hover:bg-slate-50">
+          <tr class="${!u.is_approved ? 'bg-amber-50/70' : 'hover:bg-slate-50'}">
             <td class="px-4 py-3 font-medium">
               ${esc(u.nama)}
               ${u.id === currentUser.id ? '<span class="text-[10px] text-emerald-700 font-semibold">(Anda)</span>' : ''}
@@ -1050,13 +1130,20 @@
               <div>HP: <b>${esc(displayHp)}</b></div>
               <div class="text-slate-400">Email: ${esc(displayEmail)}</div>
             </td>
-            <td class="px-4 py-3">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeColor}">
-                ${esc(ROLE_LABELS[u.role] || u.role)}
-              </span>
+            <td class="px-4 py-3 space-y-1">
+              <div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${u.is_approved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-200 text-amber-900'}">
+                  ${u.is_approved ? '✅ Aktif' : '⏳ Menunggu'}
+                </span>
+              </div>
+              <div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${roleColor}">
+                  ${esc(ROLE_LABELS[u.role] || u.role)}
+                </span>
+              </div>
             </td>
             <td class="px-4 py-3">
-              <select onchange="changeUserRole('${u.id}', this.value)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-medium">
+              <select onchange="changeUserRole('${u.id}', this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white font-medium">
                 <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
                 <option value="ketua_rt" ${u.role==='ketua_rt'?'selected':''}>Ketua RT</option>
                 <option value="bendahara" ${u.role==='bendahara'?'selected':''}>Bendahara</option>
@@ -1064,10 +1151,12 @@
                 <option value="warga" ${u.role==='warga'?'selected':''}>Warga</option>
               </select>
             </td>
-            <td class="px-4 py-3 text-right">
+            <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+              ${waLink ? `<a href="${waLink}" target="_blank" class="inline-block bg-green-600 hover:bg-green-500 text-white px-2 py-1 rounded text-[11px] font-medium">💬 Cek WA</a>` : ''}
+              ${!u.is_approved ? `<button type="button" onclick="approveUser('${u.id}', true)" class="bg-blue-600 hover:bg-blue-500 text-white px-2 py-1 rounded text-[11px] font-medium">✅ Setujui</button>` : ''}
               ${u.id === currentUser.id
-                ? '<span class="text-xs text-slate-400">Aktif</span>'
-                : `<button type="button" data-uid="${u.id}" data-uname="${esc(u.nama)}" onclick="deleteUser(this.dataset.uid, this.dataset.uname)" class="text-rose-600 hover:underline text-xs font-medium">Hapus</button>`
+                ? ''
+                : `<button type="button" data-uid="${u.id}" data-uname="${esc(u.nama)}" onclick="deleteUser(this.dataset.uid, this.dataset.uname)" class="text-rose-600 hover:underline text-xs font-medium ml-1">Hapus</button>`
               }
             </td>
           </tr>
