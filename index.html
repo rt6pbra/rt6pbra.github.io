@@ -97,7 +97,7 @@
       </div>
     </div>
   </div>
-  
+
   <!-- HALAMAN UTAMA APLIKASI -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col md:flex-row">
     <header class="md:hidden bg-emerald-700 text-white px-4 py-3 flex items-center justify-between shadow">
@@ -124,8 +124,8 @@
           <span>📊</span> Dashboard
         </button>
         <button id="nav-warga" onclick="switchTab('warga')" data-tab="warga" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
-       <span>👥</span> Data Warga
-     </button>
+          <span>👥</span> Data Warga
+        </button>
         <button onclick="switchTab('iuran')" data-tab="iuran" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 hover:bg-emerald-700/70">
           <span>✅</span> Checklist Iuran
         </button>
@@ -139,9 +139,9 @@
           <span>📢</span> <span id="nav-info-label">Info & Aduan</span>
         </button>
         <button id="nav-users" onclick="switchTab('users')" data-tab="users" class="nav-btn hidden w-full text-left px-4 py-2.5 rounded-lg flex items-center justify-between hover:bg-emerald-700/70">
-       <span class="flex items-center gap-3"><span>🛡️</span> Kelola Akses User</span>
-       <span id="badge-pending-users" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900">0</span>
-     </button>
+          <span class="flex items-center gap-3"><span>🛡️</span> Kelola Akses User</span>
+          <span id="badge-pending-users" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900">0</span>
+        </button>
       </nav>
 
       <div class="p-4 border-t border-emerald-700 space-y-2">
@@ -182,14 +182,15 @@
             </div>
           </div>
         </div>
+
         <div id="dash-pending-alert" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-       <div class="text-sm text-amber-900">
-         🔔 Ada <b id="dash-pending-count">0</b> pendaftar akun baru yang menunggu verifikasi & persetujuan Anda.
-       </div>
-       <button onclick="switchTab('users')" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">
-         Periksa & Setujui
-       </button>
-     </div>
+          <div class="text-sm text-amber-900">
+            🔔 Ada <b id="dash-pending-count">0</b> pendaftar akun baru yang menunggu verifikasi & persetujuan Anda.
+          </div>
+          <button onclick="switchTab('users')" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">
+            Periksa & Setujui
+          </button>
+        </div>
 
         <!-- BANNER GAMBAR JPG (Muncul otomatis jika ada file banner.jpg di GitHub) -->
         <div id="dash-banner-wrap" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -242,12 +243,13 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold">Data Warga</h2>
-            <p class="text-sm text-slate-500">Dikelola oleh Admin, Ketua RT, dan Sekretaris</p>
+            <p class="text-sm text-slate-500">Isi data kepala keluarga, status perkawinan, dan daftar anggota keluarga (KK)</p>
           </div>
           <button onclick="openModal('modal-warga')" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
             + Tambah Warga
           </button>
         </div>
+
         <div class="flex flex-col sm:flex-row gap-3">
           <input id="search-warga" oninput="renderWarga()" type="text" placeholder="Cari nama, NIK, atau blok rumah..." class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           <select id="filter-nikah" onchange="renderWarga()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm">
@@ -259,6 +261,7 @@
             <option value="Janda">Janda</option>
           </select>
         </div>
+
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-slate-600 border-b">
@@ -318,7 +321,6 @@
           </div>
         </div>
 
-        <!-- REKAP SETORAN PER PIC COLLECTOR -->
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -452,16 +454,16 @@
       <section id="tab-users" class="tab-section hidden space-y-5">
         <div>
           <h2 class="text-2xl font-bold">Kelola Hak Akses User</h2>
-          <p class="text-sm text-slate-500">Atur peran pengurus RT (Ketua RT, Bendahara, Sekretaris) agar bisa mengelola keuangan, pengumuman, dan data warga</p>
+          <p class="text-sm text-slate-500">Verifikasi pendaftar baru (Cek WA) dan atur peran pengurus RT (Ketua RT, Bendahara, Sekretaris)</p>
         </div>
 
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 space-y-1">
           <p><b>Panduan Hak Akses Role:</b></p>
           <ul class="list-disc pl-5 space-y-0.5">
-            <li><b>Admin / Ketua RT:</b> Akses penuh ke semua menu termasuk mengubah hak akses user lain.</li>
+            <li><b>Admin / Ketua RT:</b> Akses penuh ke semua menu termasuk menyetujui/menghapus & mengubah role user.</li>
             <li><b>Bendahara:</b> Bisa tambah/edit <i>Keuangan Kas RT</i>, <i>Checklist Iuran & PIC</i>, serta <i>Pengumuman & Aduan</i>.</li>
-            <li><b>Sekretaris:</b> Bisa kelola <i>Data Warga</i>, setujui/cetak <i>Surat Pengantar</i>, <i>Checklist Iuran</i>, serta <i>Pengumuman & Aduan</i>.</li>
-            <li><b>Warga:</b> Hanya membaca transparansi kas, checklist iuran, pengumuman di Dashboard, mengajukan surat sendiri, dan kirim aduan.</li>
+            <li><b>Sekretaris:</b> Bisa kelola/hapus <i>Data Warga</i>, setujui/cetak <i>Surat Pengantar</i>, <i>Checklist Iuran</i>, serta <i>Pengumuman & Aduan</i>.</li>
+            <li><b>Warga:</b> Bisa input Data Warga & Anggota KK miliknya (tanpa tombol Hapus), lihat transparansi kas & iuran, pengumuman di Dashboard, ajukan surat sendiri, dan kirim aduan.</li>
           </ul>
         </div>
 
@@ -469,12 +471,12 @@
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-slate-600 border-b">
               <tr>
-             <th class="px-4 py-3">Nama User</th>
-             <th class="px-4 py-3">No. HP / Email Login</th>
-             <th class="px-4 py-3">Status & Role</th>
-             <th class="px-4 py-3">Ubah Role</th>
-             <th class="px-4 py-3 text-right">Verifikasi & Aksi</th>
-           </tr>
+                <th class="px-4 py-3">Nama User</th>
+                <th class="px-4 py-3">No. HP / Email Login</th>
+                <th class="px-4 py-3">Status & Role</th>
+                <th class="px-4 py-3">Ubah Role</th>
+                <th class="px-4 py-3 text-right">Verifikasi & Aksi</th>
+              </tr>
             </thead>
             <tbody id="table-users" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -496,7 +498,7 @@
         <div class="grid grid-cols-2 gap-3">
           <input id="w-alamat" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Blok / No (misal: A6) *" />
           <select id="w-status" class="w-full border rounded-lg px-3 py-2 bg-white">
-            <option value="Warga Tetap">Warga Tetap</option>
+            <option value="Tetap">Warga Tetap</option>
             <option value="Kontrak">Kontrak / Kos</option>
           </select>
         </div>
@@ -798,9 +800,10 @@
 
     let authMode = 'login';
     let currentUser = null;
-    let currentProfile = { nama: 'Pengguna', role: 'warga' };
+    let currentProfile = { nama: 'Pengguna', role: 'warga', is_approved: false };
     let data = { warga: [], wargaPublik: [], allIuran: [], keuangan: [], surat: [], pengumuman: [], aduan: [], users: [] };
     let prevPaidStreakMonths = [];
+    let activeAnggotaWargaId = null;
 
     const bulanSekarang = new Date().toISOString().slice(0, 7);
     document.getElementById('iuran-bulan').value = bulanSekarang;
@@ -814,11 +817,11 @@
       return m ? `${m[1]} / ${m[2].trim()}` : s;
     }
 
-    const isAdmin = () => ['admin', 'ketua_rt'].includes(currentProfile.role);
-    const canManageKeuangan = () => ['admin', 'ketua_rt', 'bendahara'].includes(currentProfile.role);
-    const canManageWargaSurat = () => ['admin', 'ketua_rt', 'sekretaris'].includes(currentProfile.role);
-    const canManageIuran = () => ['admin', 'ketua_rt', 'bendahara', 'sekretaris'].includes(currentProfile.role);
-    const canManagePengumuman = () => ['admin', 'ketua_rt', 'bendahara', 'sekretaris'].includes(currentProfile.role);
+    const isAdmin = () => currentProfile.is_approved && ['admin', 'ketua_rt'].includes(currentProfile.role);
+    const canManageKeuangan = () => currentProfile.is_approved && ['admin', 'ketua_rt', 'bendahara'].includes(currentProfile.role);
+    const canManageWargaSurat = () => currentProfile.is_approved && ['admin', 'ketua_rt', 'sekretaris'].includes(currentProfile.role);
+    const canManageIuran = () => currentProfile.is_approved && ['admin', 'ketua_rt', 'bendahara', 'sekretaris'].includes(currentProfile.role);
+    const canManagePengumuman = () => currentProfile.is_approved && ['admin', 'ketua_rt', 'bendahara', 'sekretaris'].includes(currentProfile.role);
 
     const ROLE_LABELS = {
       admin: 'Admin',
@@ -931,7 +934,6 @@
       const { data: prof } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
       currentProfile = prof || { nama: currentUser.email, role: 'warga', is_approved: false };
 
-      // Tahan di layar tunggu jika akun belum disetujui Admin / Ketua RT
       if (!currentProfile.is_approved && !['admin', 'ketua_rt'].includes(currentProfile.role)) {
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('app-screen').classList.add('hidden');
@@ -999,7 +1001,8 @@
     }
 
     async function loadAllData() {
-      const [keu, sur, peng, adu, wp, iu] = await Promise.all([
+      const [wRes, keu, sur, peng, adu, wp, iu] = await Promise.all([
+        db.from('warga').select('*').order('alamat', { ascending: true }),
         db.from('keuangan').select('*').order('tanggal', { ascending: false }),
         db.from('surat').select('*').order('created_at', { ascending: false }),
         db.from('pengumuman').select('*').order('created_at', { ascending: false }),
@@ -1008,16 +1011,13 @@
         db.from('iuran').select('*')
       ]);
 
+      data.warga = wRes.data || [];
       data.keuangan = keu.data || [];
       data.surat = sur.data || [];
       data.pengumuman = peng.data || [];
       data.aduan = adu.data || [];
       data.wargaPublik = wp.data || [];
       data.allIuran = iu.data || [];
-
-      const w = await db.from('warga').select('*').order('alamat', { ascending: true });
-   data.warga = w.data || [];
-      }
 
       if (isAdmin()) {
         const u = await db.from('profiles').select('*').order('created_at', { ascending: true });
@@ -1055,7 +1055,7 @@
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // KELOLA ROLE USER
+    // KELOLA ROLE & PERSETUJUAN USER
     async function changeUserRole(userId, newRole) {
       if (userId === currentUser.id && !['admin', 'ketua_rt'].includes(newRole)) {
         if (!confirm('Peringatan: Mengubah role akun Anda sendiri menjadi non-admin akan membuat Anda kehilangan akses Kelola User. Lanjutkan?')) {
@@ -1067,13 +1067,6 @@
       if (error) return alert('Gagal mengubah role: ' + error.message);
       if (userId === currentUser.id) location.reload();
       else loadAllData();
-    }
-
-    async function deleteUser(userId, nama) {
-      if (!confirm(`Hapus permanen akun "${nama}"?\nUser ini tidak akan bisa login lagi ke aplikasi.`)) return;
-      const { error } = await db.rpc('admin_delete_user', { target_user_id: userId });
-      if (error) return alert('Gagal menghapus user: ' + error.message);
-      loadAllData();
     }
 
     async function approveUser(userId, statusBool) {
@@ -1108,7 +1101,6 @@
         return;
       }
 
-      // Urutkan yang Menunggu Persetujuan paling atas
       const sorted = [...data.users].sort((a, b) => Number(a.is_approved) - Number(b.is_approved));
 
       tbody.innerHTML = sorted.map(u => {
@@ -1165,8 +1157,6 @@
     }
 
     // CRUD WARGA & ANGGOTA KELUARGA KK
-    let activeAnggotaWargaId = null;
-
     function addWargaMemberRow() {
       const wrap = document.getElementById('w-anggota-rows');
       const div = document.createElement('div');
@@ -1207,7 +1197,7 @@
         status_perkawinan: document.getElementById('w-nikah').value,
         hp: document.getElementById('w-hp').value.trim() || '-',
         anggota_keluarga: anggota,
-     user_id: currentUser.id
+        user_id: currentUser.id
       }]);
       if (error) return alert(error.message);
       e.target.reset();
@@ -1223,70 +1213,11 @@
       loadAllData();
     }
 
-    function openAnggotaModal(wargaId) {
-      activeAnggotaWargaId = wargaId;
-      renderAnggotaModal();
-      openModal('modal-anggota');
-    }
-
-    function renderAnggotaModal() {
-      const w = data.warga.find(x => x.id === activeAnggotaWargaId);
-      if (!w) return;
-      const list = Array.isArray(w.anggota_keluarga) ? w.anggota_keluarga : [];
-      const sp = w.status_perkawinan || 'Menikah';
-   const jmlAnak = list.filter(a => a.status === 'Anak').length;
-   const infoYatim = (sp === 'Janda' || sp === 'Duda') ? ` • 📌 ${sp} (${jmlAnak} Anak)` : ` • Status: ${sp}`;
-   document.getElementById('ang-header-info').textContent = `${w.nama} (${formatBlokNo(w.alamat)}) — KK: ${w.kk}${infoYatim}`;
-      document.getElementById('ang-count-badge').textContent = `${list.length} Orang`;
-
-      const tbody = document.getElementById('ang-table-body');
-      tbody.innerHTML = list.length ? list.map((a, idx) => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-3 py-2 text-xs text-slate-500">${idx + 1}</td>
-          <td class="px-3 py-2 font-medium">${esc(a.nama)}</td>
-          <td class="px-3 py-2 text-xs">${esc(a.jk)}</td>
-          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700">${esc(a.status)}</span></td>
-          <td class="px-3 py-2 text-right">
-         ${canManageWargaSurat()
-           ? `<button type="button" onclick="removeAnggotaDirect(${idx})" class="text-rose-600 hover:underline text-xs">Hapus</button>`
-           : '<span class="text-xs text-slate-300">-</span>'}
-       </td>
-        </tr>
-      `).join('') : `<tr><td colspan="5" class="px-3 py-4 text-center text-xs text-slate-400">Belum ada anggota keluarga yang dicatat. Silakan tambahkan di bawah.</td></tr>`;
-    }
-
-    async function addAnggotaDirect(e) {
-      e.preventDefault();
-      const w = data.warga.find(x => x.id === activeAnggotaWargaId);
-      if (!w) return;
-      const currentList = Array.isArray(w.anggota_keluarga) ? [...w.anggota_keluarga] : [];
-      currentList.push({
-        nama: document.getElementById('ang-new-nama').value.trim(),
-        jk: document.getElementById('ang-new-jk').value,
-        status: document.getElementById('ang-new-status').value
-      });
-
-      const { error } = await db.from('warga').update({ anggota_keluarga: currentList }).eq('id', w.id);
+    async function updateStatusPerkawinan(wargaId, newVal) {
+      const { error } = await db.from('warga').update({ status_perkawinan: newVal }).eq('id', wargaId);
       if (error) return alert(error.message);
-      w.anggota_keluarga = currentList;
-      e.target.reset();
-      renderAnggotaModal();
-      renderWarga();
-      renderAll();
-    }
-
-    async function removeAnggotaDirect(idx) {
-      const w = data.warga.find(x => x.id === activeAnggotaWargaId);
-      if (!w) return;
-      const currentList = Array.isArray(w.anggota_keluarga) ? [...w.anggota_keluarga] : [];
-      currentList.splice(idx, 1);
-
-      const { error } = await db.from('warga').update({ anggota_keluarga: currentList }).eq('id', w.id);
-      if (error) return alert(error.message);
-      w.anggota_keluarga = currentList;
-      renderAnggotaModal();
-      renderWarga();
-      renderAll();
+      const w = data.warga.find(x => x.id === wargaId);
+      if (w) w.status_perkawinan = newVal;
     }
 
     function openAnggotaModal(wargaId) {
@@ -1299,7 +1230,10 @@
       const w = data.warga.find(x => x.id === activeAnggotaWargaId);
       if (!w) return;
       const list = Array.isArray(w.anggota_keluarga) ? w.anggota_keluarga : [];
-      document.getElementById('ang-header-info').textContent = `${w.nama} (${formatBlokNo(w.alamat)}) — No. KK: ${w.kk}`;
+      const sp = w.status_perkawinan || 'Menikah';
+      const jmlAnak = list.filter(a => a.status === 'Anak').length;
+      const infoYatim = (sp === 'Janda' || sp === 'Duda') ? ` • 📌 ${sp} (${jmlAnak} Anak)` : ` • Status: ${sp}`;
+      document.getElementById('ang-header-info').textContent = `${w.nama} (${formatBlokNo(w.alamat)}) — KK: ${w.kk}${infoYatim}`;
       document.getElementById('ang-count-badge').textContent = `${list.length} Orang`;
 
       const tbody = document.getElementById('ang-table-body');
@@ -1310,7 +1244,9 @@
           <td class="px-3 py-2 text-xs">${esc(a.jk)}</td>
           <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700">${esc(a.status)}</span></td>
           <td class="px-3 py-2 text-right">
-            <button type="button" onclick="removeAnggotaDirect(${idx})" class="text-rose-600 hover:underline text-xs">Hapus</button>
+            ${canManageWargaSurat()
+              ? `<button type="button" onclick="removeAnggotaDirect(${idx})" class="text-rose-600 hover:underline text-xs">Hapus</button>`
+              : '<span class="text-xs text-slate-300">-</span>'}
           </td>
         </tr>
       `).join('') : `<tr><td colspan="5" class="px-3 py-4 text-center text-xs text-slate-400">Belum ada anggota keluarga yang dicatat. Silakan tambahkan di bawah.</td></tr>`;
@@ -1350,7 +1286,7 @@
       renderAll();
     }
 
-    // CRUD CHECKLIST IURAN & PIC COLLECTOR (MULTI-BULAN, TRACK TUNGGAKAN, KOREKSI)
+    // CRUD CHECKLIST IURAN & PIC COLLECTOR
     function setJumlahBulan(n) {
       document.getElementById('iu-jumlah-bulan').value = n;
       updateIuranPreview();
@@ -1502,7 +1438,7 @@
       loadAllData();
     }
 
-    // KEUANGAN DINAMIS (PEMASUKAN VS PENGELUARAN)
+    // KEUANGAN DINAMIS
     const KATEGORI_KAS = {
       Pemasukan: [
         { val: 'Iuran Warga', label: 'Iuran Warga (Bulanan)' },
@@ -1641,13 +1577,7 @@
       loadAllData();
     }
 
-    async function updateStatusPerkawinan(wargaId, newVal) {
-      const { error } = await db.from('warga').update({ status_perkawinan: newVal }).eq('id', wargaId);
-      if (error) return alert(error.message);
-      const w = data.warga.find(x => x.id === wargaId);
-      if (w) w.status_perkawinan = newVal;
-    }
-
+    // RENDER FUNCTIONS
     function renderWarga() {
       const q = document.getElementById('search-warga').value.toLowerCase();
       const fNikah = document.getElementById('filter-nikah').value;
@@ -1670,6 +1600,7 @@
         const statusBadge = isTetap
           ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Warga Tetap</span>`
           : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">Kontrak / Kos</span>`;
+
         return `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-medium">${esc(w.nama)}</td>
